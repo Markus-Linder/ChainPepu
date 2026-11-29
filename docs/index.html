@@ -137,6 +137,15 @@ tr.done td{color:var(--muted)}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:31}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.fb-card{animation:none}}
+
+.dirseg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.dirseg button{font:inherit;font-family:var(--display);font-weight:600;font-size:1rem;padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.dirseg button[aria-pressed="true"][data-d="long"]{background:var(--win);border-color:var(--win);color:var(--card)}
+.dirseg button[aria-pressed="true"][data-d="short"]{background:var(--loss);border-color:var(--loss);color:var(--card)}
+.dirseg button[aria-pressed="true"][data-d="none"]{background:var(--sunk);border-color:var(--muted)}
+.dircard.long{box-shadow:inset 0 0 0 2px var(--win)} .dircard.short{box-shadow:inset 0 0 0 2px var(--loss)}
+.pause{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pause b{font-family:var(--mono);font-size:1.2rem}
 </style>
 </head>
 <body>
@@ -159,6 +168,17 @@ tr.done td{color:var(--muted)}
         <div class="goalbar" aria-hidden="true"><i id="goalBar" style="width:0%"></i></div>
       </div>
     </div>
+  </section>
+
+  <section class="card dircard" id="dirCard" aria-labelledby="dirH">
+    <div class="head"><span class="label" id="dirH">Richtung heute</span><span class="muted" id="flipTxt"></span></div>
+    <div class="dirseg" role="group" aria-label="Richtung heute">
+      <button type="button" data-d="long" aria-pressed="false">▲ Long</button>
+      <button type="button" data-d="short" aria-pressed="false">▼ Short</button>
+      <button type="button" data-d="none" aria-pressed="true">Offen</button>
+    </div>
+    <p class="muted" style="margin:0">Wechsel nur, wenn eine Stundenkerze jenseits der Kipp-Marke schließt. Nie direkt nach einem Stopp drehen.</p>
+    <div class="banner loss pause" id="pauseBanner" hidden><span id="pauseTxt">Pause</span><b id="pauseClock">15:00</b></div>
   </section>
 
   <section class="card" aria-labelledby="todayH">
@@ -311,6 +331,7 @@ function render(){
   $('dayBar').style.width=Math.min(100,Math.max(0,s.daySum/s.dayGoal*100))+'%';
   $('perTrade').textContent=eur(s.per);$('left').textContent=s.left;$('lots').textContent=fmt(s.lots,2);
   $('losses').textContent=s.losses+' / 3';
+  if(typeof pauseTick==='function')try{pauseTick();}catch(e){}
   $('lotsSub').textContent='Lots · +0,01 ab '+eur(s.nextEq);
   const up=Math.round((s.lots-s.lotsStart)*100)/100;
   $('bannerLots').hidden=!(up>0);
@@ -404,6 +425,7 @@ function feedback(t){
   // warnings first: they matter more than praise
   if(t.pnl<0&&lossesInRow>=2){showFb('warn','✋',lossesInRow+' Verluste in Folge','Mach jetzt 15 Minuten Pause. Nicht versuchen, das sofort zurückzuholen. Der Markt läuft dir nicht weg.','Ok, ich mache Pause');return;}
   if(losses>=3){showFb('warn','🛑','3 Verluste heute','Laut Plan ist für heute Schluss. Morgen ist ein neuer Tag mit frischem Kopf.','Verstanden');return;}
+  if(prev&&prev.pnl<0&&gapMin<15){showFb('warn','⏸','Trade in der Pause','Nur '+Math.max(1,Math.round(gapMin))+' Minuten nach einem Verlust. Genau hier passiert das Drehen und Hinterherjagen. Nächstes Mal die 15 Minuten abwarten.'+(DIR!=='none'?' Richtung bleibt '+dirName(DIR)+'.':''),'Verstanden');pauseTick();return;}
   if(last15>=4){showFb('warn','⚠️','Overtrading-Gefahr',last15+' Trades in 15 Minuten. Das ist zu schnell. Atme durch und warte auf ein sauberes Setup.','Ok, langsamer');return;}
   if(tt.length>planned){showFb('warn','📊','Mehr Trades als geplant','Heute sind '+planned+' Trades geplant, du bist bei '+tt.length+'. Mehr Trades heißt nicht mehr Gewinn. Lieber aufhören, solange es gut ist.','Verstanden');return;}
   if(gapMin<3&&tt.length>1){showFb('warn','⏱️','Kurz durchatmen','Nur '+Math.max(1,Math.round(gapMin))+' Minute'+(gapMin>=1.5?'n':'')+' seit dem letzten Trade. Prüf das Setup, bevor du wieder einsteigst.','Ok');return;}
@@ -416,6 +438,27 @@ function feedback(t){
   const rest=Math.max(0,goal-daySum);
   showFb('win','💰',m[0],m[1]+' Noch '+eur(rest)+' bis zum Tagesziel.','Weiter');
 }
+
+// --- Richtung & Pause nach Verlust ---
+let DIR=(()=>{const v=lsGet('gs_dir',null);return v&&v.date===today()?v.d:'none';})();
+const dirBtns=[...document.querySelectorAll('#dirCard .dirseg button')];
+const dirName=d=>d==='long'?'Long':d==='short'?'Short':'';
+function paintDir(){dirBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.d===DIR)));$('dirCard').className='card dircard'+(DIR!=='none'?' '+DIR:'');}
+dirBtns.forEach(b=>b.addEventListener('click',()=>{
+  const lastLoss=trades.filter(t=>t.date===today()&&t.pnl<0).sort((a,b)=>b.ts-a.ts)[0];
+  if(DIR!=='none'&&b.dataset.d!==DIR&&b.dataset.d!=='none'&&lastLoss&&Date.now()-lastLoss.ts<15*60000){
+    showFb('warn','🔄','Nicht drehen','Du hattest gerade einen Verlust. Die Richtung wechselt nur, wenn eine Stundenkerze jenseits der Kipp-Marke schließt, nicht aus dem Gefühl heraus.','Richtung behalten');return;}
+  DIR=b.dataset.d;lsSet('gs_dir',{date:today(),d:DIR});paintDir();pauseTick();
+}));
+function pauseTick(){
+  const lastLoss=trades.filter(t=>t.date===today()&&t.pnl<0).sort((a,b)=>b.ts-a.ts)[0];
+  const left=lastLoss?15*60000-(Date.now()-lastLoss.ts):0;
+  const bn=$('pauseBanner');
+  if(left>0){bn.hidden=false;const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);$('pauseClock').textContent=m+':'+String(s).padStart(2,'0');
+    $('pauseTxt').textContent='Pause nach Verlust.'+(DIR!=='none'?' Nicht drehen, Richtung bleibt '+dirName(DIR)+'.':' Nicht sofort wieder rein.');}
+  else bn.hidden=true;
+}
+paintDir();setInterval(pauseTick,1000);
 $('btnWin').addEventListener('click',()=>add(1));
 $('btnLoss').addEventListener('click',()=>add(-1));
 $('saveLev').addEventListener('click',()=>{const l=Math.round(parse($('lev').value));if(!(l>=1&&l<=1000)){toast('Hebel zwischen 1 und 1000.');return;}lev=l;lsSet('gs_lev',lev);render();toast('Hebel gespeichert');});
@@ -445,7 +488,7 @@ async function analysis(){
   const im=$('mChart');if(im){im.hidden=false;im.src='chart.png?'+Date.now();}
   try{const r=await fetch('analysis.json?'+Date.now(),{cache:'no-store'});const a=await r.json();
     if(a.updatedAt){const d=new Date(a.updatedAt);if(!isNaN(d))$('mTime').textContent='Analyse '+d.toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
-    if(a.bias)$('mBias').textContent=String(a.bias);if(a.next)$('mNext').textContent=String(a.next);if(a.summary)$('mSum').textContent=String(a.summary);
+    if(a.bias)$('mBias').textContent=String(a.bias);if(a.flip)$('flipTxt').textContent='Kippt bei '+String(a.flip);if(a.next)$('mNext').textContent=String(a.next);if(a.summary)$('mSum').textContent=String(a.summary);
     const fill=(id,arr)=>{if(!Array.isArray(arr)||!arr.length)return;const u=$(id);u.textContent='';arr.slice(0,5).forEach(x=>{const li=document.createElement('li');li.textContent=String(x);u.appendChild(li);});};
     fill('mRes',a.resistance);fill('mSup',a.support);}catch(e){}
 }
