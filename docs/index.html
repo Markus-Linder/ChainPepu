@@ -231,7 +231,7 @@ tr.done td{color:var(--muted)}
       <div><div class="label">Unterstützung</div><ul id="mSup"><li>3.640</li><li>3.590–3.550</li><li>3.500</li><li>3.425</li></ul></div>
     </div>
     <p class="muted" id="mSum" style="margin:0">Die Woche hat 3.425 als Tief markiert und stark geschlossen. Übergeordnet bleibt der Trend abwärts.</p>
-    <p class="muted" style="margin:0">Live-Kurs und alle Marken in Spot-Preisen, wie bei NAGA. Abweichung meist nur wenige Cent (Spread). Neue Analyse jede Stunde.</p>
+    <p class="muted" style="margin:0">Kurs und alle Marken auf NAGA-Preise umgerechnet (abgeglichen mit deinem Schlusskurs vom 27.11.). Neue Analyse jede Stunde.</p>
   </section>
 
   <section class="card">
@@ -488,14 +488,14 @@ $('bkLoad').addEventListener('click',()=>{
 // market
 async function livePrice(){
   try{const r=await fetch('https://api.gold-api.com/price/XAU',{cache:'no-store'});const j=await r.json();
-    if(typeof j.price==='number'&&j.price>100){price=j.price;lsSet('gs_price',price);$('mPrice').textContent=fmt(price,1)+' $';$('mLive').textContent='live';$('mLive').className='pill win';render();}}
-  catch(e){$('mPrice').textContent=fmt(price,1)+' $';$('mLive').textContent='offline';$('mLive').className='pill';}
+    if(typeof j.price==='number'&&j.price>100){price=j.price;lsSet('gs_price',price);render();}}
+  catch(e){}
 }
 async function analysis(){
   const im=$('mChart');if(im){im.hidden=false;im.src='chart.png?'+Date.now();}
   try{const r=await fetch('analysis.json?'+Date.now(),{cache:'no-store'});const a=await r.json();
     if(a.updatedAt){const d=new Date(a.updatedAt);if(!isNaN(d))$('mTime').textContent='Analyse '+d.toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
-    if(a.bias)$('mBias').textContent=String(a.bias);if(a.flip)$('flipTxt').textContent='Kippt bei '+String(a.flip);if(a.direction&&typeof autoDir==='function')autoDir(String(a.direction));if(a.next)$('mNext').textContent=String(a.next);if(a.summary)$('mSum').textContent=String(a.summary);
+    if(typeof a.price==='number'&&a.price>100){$('mPrice').textContent=fmt(a.price,2)+' $';$('mLive').textContent='NAGA';$('mLive').className='pill gold';}if(a.bias)$('mBias').textContent=String(a.bias);if(a.flip)$('flipTxt').textContent='Kippt bei '+String(a.flip);if(a.direction&&typeof autoDir==='function')autoDir(String(a.direction));if(a.next)$('mNext').textContent=String(a.next);if(a.summary)$('mSum').textContent=String(a.summary);
     const fill=(id,arr)=>{if(!Array.isArray(arr)||!arr.length)return;const u=$(id);u.textContent='';arr.slice(0,5).forEach(x=>{const li=document.createElement('li');li.textContent=String(x);u.appendChild(li);});};
     fill('mRes',a.resistance);fill('mSup',a.support);}catch(e){}
 }

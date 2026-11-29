@@ -1,19 +1,26 @@
 {
   "updatedAt": "2026-11-28T09:00:00Z",
   "bias": "Erholung im Abwärtstrend",
-  "summary": "Die Woche hat 3.425 als Tief markiert (Gap 3.454–3.488 geschlossen) und stark geschlossen. Übergeordnet bleibt der Trend abwärts (unter SMA20 3.852 und SMA50 4.049). Tagesspanne ca. 123 $.",
-  "next": "Hält 3.640, ist Long Richtung 3.691 bevorzugt. Fällt Gold unter 3.590, erst abwarten.",
+  "summary": "Schluss Freitag bei 3.651,76 (NAGA). Die Woche hat 3.408 als Tief markiert und stark geschlossen. Übergeordnet bleibt der Trend abwärts.",
+  "next": "Hält 3.623, ist Long Richtung 3.666–3.674 bevorzugt. Fällt Gold unter 3.573, erst abwarten.",
   "resistance": [
-    "3.683–3.691",
-    "3.720–3.760",
-    "3.840–3.900"
+    "3.666–3.674",
+    "3.703–3.743",
+    "3.823–3.883"
   ],
   "support": [
-    "3.640",
-    "3.590–3.550",
-    "3.500",
-    "3.425"
+    "3.619–3.625",
+    "3.573–3.583",
+    "3.533–3.538",
+    "3.408"
   ],
   "direction": "long",
-  "flip": "3.590 (H1-Schluss darunter)"
+  "flip": "3.573 (H1-Schluss darunter)",
+  "calibration": {
+    "date": "2026-11-27",
+    "futures": 3668.5,
+    "naga": 3651.76
+  },
+  "price": 3651.76,
+  "offset": 16.74
 }
