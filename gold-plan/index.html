@@ -179,8 +179,8 @@ tr.done td{color:var(--muted)}
     </div>
     <div class="daybar" aria-hidden="true"><i id="dayBar" style="width:0%"></i></div>
     <div class="stats">
-      <div class="stat"><b id="perTrade">70 €</b><span>pro Trade</span></div>
-      <div class="stat"><b id="left">15</b><span>Trades übrig</span></div>
+      <div class="stat"><b id="perTrade">70 €</b><span>pro Trade (TP 2 $)</span></div>
+      <div class="stat"><b id="left">15</b><span>Trades bis Ziel</span></div>
       <div class="stat"><b id="lots">0,35</b><span id="lotsSub">Lots</span></div>
       <div class="stat"><b id="losses">0 / 3</b><span>Verluste</span></div>
       <div class="stat"><b id="dayStop">−995 €</b><span>Tagesstopp</span></div>
@@ -256,7 +256,15 @@ tr.done td{color:var(--muted)}
 <script>
 (function(){
 const START=6000,GOAL=60000,DAYS=15,F=Math.pow(GOAL/START,1/DAYS),FX=1.094;
-const TRADES=[15,14,13,12,12,11,10,10,9,9,9,8,8,8,8];
+const TP=2; // fester Take Profit in $ pro Trade
+// Tagesplan bei festem TP: Lots wachsen mit jedem Gewinn (volle Margin), Trades bis Tagesziel
+function planDay(d){
+  const mpl=price*100/lev,lf=q=>Math.max(0.01,Math.floor(q*FX/mpl*100)/100);
+  let q=planEnd(d-1);const e=planEnd(d),pl=lf(q);let n=0,last=pl;
+  while(q<e&&n<200){last=lf(q);q+=TP*last*100/FX;n++;}
+  return {pl,pe:last,n,perStart:TP*pl*100/FX,perEnd:TP*last*100/FX};
+}
+const TRADES={length:15};
 const $=id=>document.getElementById(id);
 const fmt=(v,d=0)=>new Intl.NumberFormat('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
 const eur=v=>fmt(Math.round(v))+' €';
@@ -282,11 +290,11 @@ function st(){
   const lotsStart=Math.max(0.01,Math.floor(startEqL*FX/mpl*100)/100);
   const nextEq=(Math.round(lots*100)+1)/100*mpl/FX;
   const target=planEnd(day),need=Math.max(0,target-equity);
-  const planned=TRADES[day-1],left=Math.max(0,planned-todays.length);
+  const planned=planDay(day).n,perTP=TP*lots*100/FX,left=need>0?Math.ceil(need/perTP):0;
   const dayGoal=planEnd(day)-planEnd(day-1);
   const startEq=equity-daySum;
   return {lotsStart,nextEq,dates,day,equity,todays,daySum,lots,stopOut,target,need,planned,left,dayGoal,startEq,
-    per:need/Math.max(1,left),losses:todays.filter(t=>t.pnl<0).length,hardStop:Math.min(78,0.85*stopOut)};
+    per:perTP,losses:todays.filter(t=>t.pnl<0).length,hardStop:Math.min(78,0.85*stopOut)};
 }
 
 function render(){
@@ -349,10 +357,10 @@ function plan(s){
   const by={};trades.forEach(t=>by[t.date]=(by[t.date]||0)+t.pnl);
   let eq=START;const mpl=price*100/lev;
   for(let d=1;d<=DAYS;d++){
-    const a=planEnd(d-1),e=planEnd(d),per=Math.ceil((e-a)/TRADES[d-1]/10)*10,lf=q=>Math.max(0.01,Math.floor(q*FX/mpl*100)/100),pl=lf(a),pe=lf(a+per*(TRADES[d-1]-1));
+    const e=planEnd(d),P=planDay(d),pl=P.pl,pe=P.pe;
     let ist='–';if(d<=s.dates.length){eq+=by[s.dates[d-1]]||0;ist=eur(eq);}
     const tr=document.createElement('tr');if(d===s.day)tr.className='now';else if(d<s.day)tr.className='done';
-    [d,fmt(pl,2)+' → '+fmt(pe,2),TRADES[d-1],eur(per),fmt(per*FX/(pl*100),1)+' → '+fmt(per*FX/(pe*100),1),eur(e),ist].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+    [d,fmt(pl,2)+' → '+fmt(pe,2),P.n,eur(P.perStart)+' → '+eur(P.perEnd),fmt(TP,0)+' $',eur(e),ist].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
     b.appendChild(tr);
   }
 }
@@ -415,7 +423,7 @@ function confetti(){
 function feedback(t){
   const all=trades.some(x=>x.ts===t.ts)?trades.slice():trades.concat([t]);
   const td=today(),tt=all.filter(x=>x.date===td).sort((a,b)=>a.ts-b.ts);
-  const s=st(),planned=TRADES[s.day-1];
+  const s=st(),planned=planDay(s.day).n;
   const prev=tt.length>1?tt[tt.length-2]:null;
   const gapMin=prev?(t.ts-prev.ts)/60000:999;
   const last15=tt.filter(x=>t.ts-x.ts<=15*60000).length;
