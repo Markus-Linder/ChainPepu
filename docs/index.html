@@ -171,13 +171,13 @@ tr.done td{color:var(--muted)}
   </section>
 
   <section class="card dircard" id="dirCard" aria-labelledby="dirH">
-    <div class="head"><span class="label" id="dirH">Richtung heute</span><span class="muted" id="flipTxt"></span></div>
+    <div class="head"><span><span class="label" id="dirH">Richtung heute</span> <span class="muted" id="dirSrc" style="font-size:.72rem"></span></span><span class="muted" id="flipTxt"></span></div>
     <div class="dirseg" role="group" aria-label="Richtung heute">
       <button type="button" data-d="long" aria-pressed="false">▲ Long</button>
       <button type="button" data-d="short" aria-pressed="false">▼ Short</button>
       <button type="button" data-d="none" aria-pressed="true">Offen</button>
     </div>
-    <p class="muted" style="margin:0">Wechsel nur, wenn eine Stundenkerze jenseits der Kipp-Marke schließt. Nie direkt nach einem Stopp drehen.</p>
+    <p class="muted" style="margin:0">Wird automatisch aus der stündlichen Analyse gesetzt. Tippst du selbst, gilt deine Wahl für heute. Wechsel nur bei Stundenschluss jenseits der Kipp-Marke, nie direkt nach einem Stopp.</p>
     <div class="banner loss pause" id="pauseBanner" hidden><span id="pauseTxt">Pause</span><b id="pauseClock">15:00</b></div>
   </section>
 
@@ -448,7 +448,7 @@ dirBtns.forEach(b=>b.addEventListener('click',()=>{
   const lastLoss=trades.filter(t=>t.date===today()&&t.pnl<0).sort((a,b)=>b.ts-a.ts)[0];
   if(DIR!=='none'&&b.dataset.d!==DIR&&b.dataset.d!=='none'&&lastLoss&&Date.now()-lastLoss.ts<15*60000){
     showFb('warn','🔄','Nicht drehen','Du hattest gerade einen Verlust. Die Richtung wechselt nur, wenn eine Stundenkerze jenseits der Kipp-Marke schließt, nicht aus dem Gefühl heraus.','Richtung behalten');return;}
-  DIR=b.dataset.d;lsSet('gs_dir',{date:today(),d:DIR});paintDir();pauseTick();
+  DIR=b.dataset.d;lsSet('gs_dir',{date:today(),d:DIR,manual:true});$('dirSrc').textContent='selbst gewählt';paintDir();pauseTick();
 }));
 function pauseTick(){
   const lastLoss=trades.filter(t=>t.date===today()&&t.pnl<0).sort((a,b)=>b.ts-a.ts)[0];
@@ -458,6 +458,13 @@ function pauseTick(){
     $('pauseTxt').textContent='Pause nach Verlust.'+(DIR!=='none'?' Nicht drehen, Richtung bleibt '+dirName(DIR)+'.':' Nicht sofort wieder rein.');}
   else bn.hidden=true;
 }
+function autoDir(d){
+  d=d.toLowerCase();const m=d.startsWith('long')?'long':d.startsWith('short')?'short':'none';
+  const saved=lsGet('gs_dir',null);
+  if(saved&&saved.date===today()&&saved.manual)return;
+  DIR=m;lsSet('gs_dir',{date:today(),d:DIR,manual:false});$('dirSrc').textContent='aus der Analyse';paintDir();pauseTick();
+}
+(()=>{const v=lsGet('gs_dir',null);if(v&&v.date===today())$('dirSrc').textContent=v.manual?'selbst gewählt':'aus der Analyse';})();
 paintDir();setInterval(pauseTick,1000);
 $('btnWin').addEventListener('click',()=>add(1));
 $('btnLoss').addEventListener('click',()=>add(-1));
@@ -488,7 +495,7 @@ async function analysis(){
   const im=$('mChart');if(im){im.hidden=false;im.src='chart.png?'+Date.now();}
   try{const r=await fetch('analysis.json?'+Date.now(),{cache:'no-store'});const a=await r.json();
     if(a.updatedAt){const d=new Date(a.updatedAt);if(!isNaN(d))$('mTime').textContent='Analyse '+d.toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
-    if(a.bias)$('mBias').textContent=String(a.bias);if(a.flip)$('flipTxt').textContent='Kippt bei '+String(a.flip);if(a.next)$('mNext').textContent=String(a.next);if(a.summary)$('mSum').textContent=String(a.summary);
+    if(a.bias)$('mBias').textContent=String(a.bias);if(a.flip)$('flipTxt').textContent='Kippt bei '+String(a.flip);if(a.direction&&typeof autoDir==='function')autoDir(String(a.direction));if(a.next)$('mNext').textContent=String(a.next);if(a.summary)$('mSum').textContent=String(a.summary);
     const fill=(id,arr)=>{if(!Array.isArray(arr)||!arr.length)return;const u=$(id);u.textContent='';arr.slice(0,5).forEach(x=>{const li=document.createElement('li');li.textContent=String(x);u.appendChild(li);});};
     fill('mRes',a.resistance);fill('mSup',a.support);}catch(e){}
 }
