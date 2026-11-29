@@ -52,9 +52,11 @@ def main():
     ap.add_argument("--plan", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--bars", type=int, default=60)
+    ap.add_argument("--offset", type=float, default=0.0,
+                    help="Futures minus Spot in $; wird von allen Kerzen abgezogen, damit der Chart Spot-Kurse zeigt")
     a = ap.parse_args()
     plan = json.load(open(a.plan, encoding="utf8"))
-    rows = fetch()[-a.bars:]
+    rows = [(t, o - a.offset, h - a.offset, l - a.offset, c - a.offset) for t, o, h, l, c in fetch()[-a.bars:]]
     n = len(rows)
     last = rows[-1][4]
 
@@ -134,7 +136,7 @@ def main():
         s.set_visible(False)
     bias_txt = {"long": "LONG", "short": "SHORT"}.get(bias, "ABWARTEN")
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=1))).strftime("%d.%m. %H:%M")
-    fig.text(0.015, 0.965, f"XAUUSD · H1 · Bias {bias_txt} · {now} MEZ", color=FG, fontsize=13, fontweight="bold")
+    fig.text(0.015, 0.965, f"XAUUSD Spot · H1 · Bias {bias_txt} · {now} MEZ", color=FG, fontsize=13, fontweight="bold")
     if plan.get("title"):
         fig.text(0.015, 0.93, plan["title"], color=MUTED, fontsize=10)
     fig.tight_layout(rect=(0, 0, 1, 0.91))
