@@ -16,6 +16,7 @@ Usage:
 import argparse, json, math, urllib.request, datetime as dt
 
 LOOKAHEAD = 3
+MIN_RATE, MIN_SIGNALS = 0.53, 40
 VWAP_BARS = 115  # about 5 trading days of H1 bars
 
 
@@ -321,8 +322,9 @@ def main():
         rate = hits / votes if votes else 0.0
         vote = f(bars, last, x)
         # weight: only strategies above coin-flip count, scaled by edge and sample size
-        edge = max(0.0, rate - 0.5)
-        weight = edge * min(1.0, votes / 40)
+        # only strategies with a measurable edge count: >= MIN_RATE hit rate on >= MIN_SIGNALS signals
+        edge = rate - 0.5 if (rate >= MIN_RATE and votes >= MIN_SIGNALS) else 0.0
+        weight = edge * min(1.0, votes / 80)
         score += vote * weight
         wsum += weight
         results.append({"name": name, "vote": vote, "hitRate": round(rate * 100), "signals": votes,

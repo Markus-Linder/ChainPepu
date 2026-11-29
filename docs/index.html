@@ -250,7 +250,7 @@ tr.done td{color:var(--muted)}
     <div class="head"><h2 id="cH">Strategie-Abgleich</h2><span class="muted" id="cUpd"></span></div>
     <div class="conf-top"><span class="conf-dir" id="cDir">–</span><span class="muted" id="cSub"></span></div>
     <p class="muted" id="cStruct" style="margin:0"></p>
-    <div>
+    <div hidden>
       <div class="label" style="margin-bottom:6px">Käufer / Verkäufer · letzte 6 Std.</div>
       <div class="volbar" aria-label="Käufer- und Verkäufervolumen"><span class="b" id="vB" style="width:50%">50 %</span><span class="s" id="vS" style="width:50%">50 %</span></div>
     </div>
@@ -259,7 +259,7 @@ tr.done td{color:var(--muted)}
       <div class="tablebox">
         <table><thead><tr><th>Strategie</th><th>Stimme</th><th>Treffer</th><th>Gewicht</th></tr></thead><tbody id="cBody"></tbody></table>
       </div>
-      <p class="muted" style="margin:8px 0 0">15 Strategien inkl. Markttechnik (BOS, CHoCH, Hoch/Tief-Folge H1 und 4h), Fair Value Gaps, Liquiditäts-Sweeps und Premium/Discount. Treffer = wie oft die Strategie in den letzten 30 Tagen richtig lag (Kurs 3 Std. später in ihrer Richtung). Unter 50 % zählt sie nicht mit. Volumen ist eine Schätzung aus dem Futures-Volumen, kein echtes Orderbuch.</p>
+      <p class="muted" style="margin:8px 0 0">15 Strategien inkl. Markttechnik (BOS, CHoCH, Hoch/Tief-Folge H1 und 4h), Fair Value Gaps, Liquiditäts-Sweeps und Premium/Discount. Treffer = wie oft die Strategie in den letzten 30 Tagen richtig lag (Kurs 3 Std. später in ihrer Richtung). Nur Strategien mit mindestens 53 % Treffern zählen mit, die besten am stärksten. Alles darunter ist Zufall und wird ignoriert.</p>
     </details>
   </section>
 

@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-11-29T17:11:54Z",
+  "updatedAt": "2026-11-29T17:33:11Z",
   "price": 3651.8,
   "direction": "long",
-  "confidence": 56,
-  "score": 0.564,
-  "agree": 9,
-  "active": 13,
+  "confidence": 59,
+  "score": 0.591,
+  "agree": 6,
+  "active": 9,
   "volume": {
     "buyPct": 70,
     "sellPct": 30,
@@ -85,14 +85,14 @@
       "vote": 0,
       "hitRate": 62,
       "signals": 55,
-      "weight": 0.118
+      "weight": 0.081
     },
     {
       "name": "Volumen-Delta 6h",
       "vote": 1,
       "hitRate": 51,
       "signals": 309,
-      "weight": 0.015
+      "weight": 0.0
     },
     {
       "name": "BOS (Strukturbruch)",
@@ -113,7 +113,7 @@
       "vote": 1,
       "hitRate": 51,
       "signals": 273,
-      "weight": 0.009
+      "weight": 0.0
     },
     {
       "name": "Markttechnik 4h",
@@ -127,7 +127,7 @@
       "vote": 1,
       "hitRate": 52,
       "signals": 146,
-      "weight": 0.021
+      "weight": 0.0
     },
     {
       "name": "Liquiditäts-Sweep",
@@ -141,7 +141,7 @@
       "vote": 0,
       "hitRate": 53,
       "signals": 110,
-      "weight": 0.027
+      "weight": 0.0
     }
   ],
   "test": {
