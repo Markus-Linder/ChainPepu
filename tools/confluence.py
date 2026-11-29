@@ -102,6 +102,136 @@ def s_volume_delta(b, i, x):
     return 1 if r > 0.08 else -1 if r < -0.08 else 0
 
 
+
+
+# ---------------- Markttechnik / Smart Money Concepts ----------------
+def swings(b, k=2):
+    """Fractal swing points; a swing at j is confirmed at bar j+k (no look-ahead)."""
+    hs, ls = [], []
+    for j in range(k, len(b) - k):
+        if all(b[j]["h"] > b[j - m]["h"] and b[j]["h"] >= b[j + m]["h"] for m in range(1, k + 1)):
+            hs.append((j, b[j]["h"]))
+        if all(b[j]["l"] < b[j - m]["l"] and b[j]["l"] <= b[j + m]["l"] for m in range(1, k + 1)):
+            ls.append((j, b[j]["l"]))
+    return hs, ls
+
+
+def known(points, i, k=2):
+    return [p for p in points if p[0] + k <= i]
+
+
+def structure_state(b, i, x):
+    """Walk the bars up to i and track BOS / CHoCH (Markttechnik trend via breaks of swing points)."""
+    key = ("st", i)
+    if key in x["cache"]:
+        return x["cache"][key]
+    hs, ls = known(x["sh"], i), known(x["sl"], i)
+    trend, last_bos, last_choch, choch_bar = 0, None, None, -999
+    hi_idx = lo_idx = 0
+    for j in range(max(1, i - 200), i + 1):
+        c = b[j]["c"]
+        hh = [p for p in hs if p[0] + 2 <= j]
+        ll = [p for p in ls if p[0] + 2 <= j]
+        if hh and c > hh[-1][1] and hh[-1][0] != hi_idx:
+            hi_idx = hh[-1][0]
+            if trend == -1:
+                last_choch, choch_bar = hh[-1][1], j
+            trend, last_bos = 1, hh[-1][1]
+        if ll and c < ll[-1][1] and ll[-1][0] != lo_idx:
+            lo_idx = ll[-1][0]
+            if trend == 1:
+                last_choch, choch_bar = ll[-1][1], j
+            trend, last_bos = -1, ll[-1][1]
+    res = {"trend": trend, "bos": last_bos, "choch": last_choch, "choch_bar": choch_bar}
+    x["cache"][key] = res
+    return res
+
+
+def s_bos(b, i, x):
+    return structure_state(b, i, x)["trend"]
+
+
+def s_choch(b, i, x):
+    st = structure_state(b, i, x)
+    return st["trend"] if i - st["choch_bar"] <= 8 else 0
+
+
+def s_markttechnik(b, i, x):
+    hs, ls = known(x["sh"], i), known(x["sl"], i)
+    if len(hs) < 2 or len(ls) < 2:
+        return 0
+    up = hs[-1][1] > hs[-2][1] and ls[-1][1] > ls[-2][1]
+    dn = hs[-1][1] < hs[-2][1] and ls[-1][1] < ls[-2][1]
+    return 1 if up else -1 if dn else 0
+
+
+def s_markttechnik_4h(b, i, x):
+    h4 = x["h4"]
+    j = x["h4_idx"][i]
+    if j < 10:
+        return 0
+    hs, ls = known(x["h4sh"], j, 1), known(x["h4sl"], j, 1)
+    if len(hs) < 2 or len(ls) < 2:
+        return 0
+    up = hs[-1][1] > hs[-2][1] and ls[-1][1] > ls[-2][1]
+    dn = hs[-1][1] < hs[-2][1] and ls[-1][1] < ls[-2][1]
+    return 1 if up else -1 if dn else 0
+
+
+def fvgs(b, i, lookback=40):
+    """Unfilled fair value gaps up to bar i: (lo, hi, dir)."""
+    out = []
+    for j in range(max(2, i - lookback), i + 1):
+        if b[j]["l"] > b[j - 2]["h"]:
+            out.append([b[j - 2]["h"], b[j]["l"], 1, j])
+        if b[j]["h"] < b[j - 2]["l"]:
+            out.append([b[j]["h"], b[j - 2]["l"], -1, j])
+    alive = []
+    for lo, hi, d, j in out:
+        later = b[j + 1:i + 1]
+        filled = any(z["l"] <= lo for z in later) if d == 1 else any(z["h"] >= hi for z in later)
+        if not filled:
+            alive.append((lo, hi, d))
+    return alive
+
+
+def s_fvg(b, i, x):
+    c = b[i]["c"]
+    f = fvgs(b, i)
+    bull = [g for g in f if g[2] == 1 and g[1] < c and c - g[1] < 15]
+    bear = [g for g in f if g[2] == -1 and g[0] > c and g[0] - c < 15]
+    return 1 if len(bull) > len(bear) else -1 if len(bear) > len(bull) else 0
+
+
+def s_sweep(b, i, x):
+    hs, ls = known(x["sh"], i), known(x["sl"], i)
+    for j in range(max(0, i - 2), i + 1):
+        z = b[j]
+        prev_l = [p for p in ls if p[0] < j - 2]
+        prev_h = [p for p in hs if p[0] < j - 2]
+        if prev_l and z["l"] < prev_l[-1][1] and z["c"] > prev_l[-1][1]:
+            return 1
+        if prev_h and z["h"] > prev_h[-1][1] and z["c"] < prev_h[-1][1]:
+            return -1
+    return 0
+
+
+def s_premium_discount(b, i, x):
+    st = structure_state(b, i, x)
+    hs, ls = known(x["sh"], i), known(x["sl"], i)
+    if not hs or not ls or st["trend"] == 0:
+        return 0
+    hi, lo = hs[-1][1], ls[-1][1]
+    if hi <= lo:
+        return 0
+    pos = (b[i]["c"] - lo) / (hi - lo)
+    if st["trend"] == 1 and pos < 0.5:
+        return 1
+    if st["trend"] == -1 and pos > 0.5:
+        return -1
+    return 0
+
+
 STRATS = [
     ("EMA-Trend 20/50", s_ema_trend),
     ("Marktstruktur H1", s_structure),
@@ -111,6 +241,13 @@ STRATS = [
     ("VWAP (5 Tage)", s_vwap),
     ("Ausbruch 20 Kerzen", s_breakout),
     ("Volumen-Delta 6h", s_volume_delta),
+    ("BOS (Strukturbruch)", s_bos),
+    ("CHoCH (Trendwechsel)", s_choch),
+    ("Markttechnik H1", s_markttechnik),
+    ("Markttechnik 4h", s_markttechnik_4h),
+    ("Fair Value Gap", s_fvg),
+    ("Liquiditäts-Sweep", s_sweep),
+    ("Premium/Discount", s_premium_discount),
 ]
 
 
@@ -125,13 +262,38 @@ def context(b):
         w = b[max(0, i - VWAP_BARS + 1):i + 1]
         vv = sum(y["v"] for y in w)
         vwap.append(sum((y["h"] + y["l"] + y["c"]) / 3 * y["v"] for y in w) / vv if vv else z["c"])
-    return {"e20": ema(closes, 20), "e50": ema(closes, 50), "macd": macd, "sig": ema(macd, 9),
+    sh, sl = swings(b)
+    h4, h4_idx = [], []
+    for i, z in enumerate(b):
+        k = z["t"] // (4 * 3600)
+        if not h4 or h4[-1]["k"] != k:
+            h4.append({"k": k, "o": z["o"], "h": z["h"], "l": z["l"], "c": z["c"], "v": z["v"]})
+        else:
+            g = h4[-1]; g["h"] = max(g["h"], z["h"]); g["l"] = min(g["l"], z["l"]); g["c"] = z["c"]
+        h4_idx.append(len(h4) - 1)
+    h4sh, h4sl = swings(h4, 1)
+    return {"sh": sh, "sl": sl, "h4": h4, "h4_idx": h4_idx, "h4sh": h4sh, "h4sl": h4sl, "cache": {},
+            "e20": ema(closes, 20), "e50": ema(closes, 50), "macd": macd, "sig": ema(macd, 9),
             "rsi": rsi(closes), "cvd": cvd, "vwap": vwap}
 
 
 def evaluate(b, i, d):
     """Hit if the close LOOKAHEAD hours later is in the voted direction (coin flip = 50 %)."""
     return 1 if (b[i + LOOKAHEAD]["c"] - b[i]["c"]) * d > 0 else 0
+
+
+def structure_info(b, i, x):
+    st = structure_state(b, i, x)
+    hs, ls = known(x["sh"], i), known(x["sl"], i)
+    f = fvgs(b, i)
+    c = b[i]["c"]
+    near = sorted(f, key=lambda g: abs((g[0] + g[1]) / 2 - c))[:3]
+    r = lambda v: None if v is None else round(v, 2)
+    return {"trend": {1: "aufwärts", -1: "abwärts"}.get(st["trend"], "unklar"),
+            "lastBOS": r(st["bos"]), "lastCHoCH": r(st["choch"]),
+            "flip": r(ls[-1][1] if st["trend"] == 1 and ls else hs[-1][1] if st["trend"] == -1 and hs else None),
+            "swingHigh": r(hs[-1][1]) if hs else None, "swingLow": r(ls[-1][1]) if ls else None,
+            "fvg": [[r(g[0]), r(g[1]), "bull" if g[2] == 1 else "bear"] for g in near]}
 
 
 def main():
@@ -183,6 +345,7 @@ def main():
         "active": sum(1 for r in results if r["weight"] > 0),
         "volume": {"buyPct": round(bv / tot * 100), "sellPct": round(sv / tot * 100), "hours": 6,
                    "note": "Schätzung aus Futures-Volumen (Schlusskurs-Lage), kein echtes Orderbuch"},
+        "structure": structure_info(bars, last, x),
         "strategies": results,
         "test": {"lookaheadHours": LOOKAHEAD, "bars": n},
     }

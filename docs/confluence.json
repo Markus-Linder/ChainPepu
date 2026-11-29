@@ -1,16 +1,41 @@
 {
-  "updatedAt": "2026-11-29T17:07:29Z",
+  "updatedAt": "2026-11-29T17:11:54Z",
   "price": 3651.8,
   "direction": "long",
-  "confidence": 74,
-  "score": 0.736,
-  "agree": 6,
-  "active": 7,
+  "confidence": 56,
+  "score": 0.564,
+  "agree": 9,
+  "active": 13,
   "volume": {
     "buyPct": 70,
     "sellPct": 30,
     "hours": 6,
     "note": "Schätzung aus Futures-Volumen (Schlusskurs-Lage), kein echtes Orderbuch"
+  },
+  "structure": {
+    "trend": "aufwärts",
+    "lastBOS": 3655.8,
+    "lastCHoCH": 3550.7,
+    "flip": 3562.1,
+    "swingHigh": 3655.8,
+    "swingLow": 3562.1,
+    "fvg": [
+      [
+        3648.2,
+        3649.5,
+        "bull"
+      ],
+      [
+        3601.3,
+        3635.2,
+        "bull"
+      ],
+      [
+        3610.0,
+        3626.0,
+        "bull"
+      ]
+    ]
   },
   "strategies": [
     {
@@ -68,6 +93,55 @@
       "hitRate": 51,
       "signals": 309,
       "weight": 0.015
+    },
+    {
+      "name": "BOS (Strukturbruch)",
+      "vote": 1,
+      "hitRate": 54,
+      "signals": 402,
+      "weight": 0.045
+    },
+    {
+      "name": "CHoCH (Trendwechsel)",
+      "vote": 0,
+      "hitRate": 62,
+      "signals": 127,
+      "weight": 0.122
+    },
+    {
+      "name": "Markttechnik H1",
+      "vote": 1,
+      "hitRate": 51,
+      "signals": 273,
+      "weight": 0.009
+    },
+    {
+      "name": "Markttechnik 4h",
+      "vote": 0,
+      "hitRate": 55,
+      "signals": 284,
+      "weight": 0.046
+    },
+    {
+      "name": "Fair Value Gap",
+      "vote": 1,
+      "hitRate": 52,
+      "signals": 146,
+      "weight": 0.021
+    },
+    {
+      "name": "Liquiditäts-Sweep",
+      "vote": -1,
+      "hitRate": 43,
+      "signals": 91,
+      "weight": 0.0
+    },
+    {
+      "name": "Premium/Discount",
+      "vote": 0,
+      "hitRate": 53,
+      "signals": 110,
+      "weight": 0.027
     }
   ],
   "test": {

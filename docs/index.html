@@ -249,6 +249,7 @@ tr.done td{color:var(--muted)}
   <section class="card" aria-labelledby="cH">
     <div class="head"><h2 id="cH">Strategie-Abgleich</h2><span class="muted" id="cUpd"></span></div>
     <div class="conf-top"><span class="conf-dir" id="cDir">–</span><span class="muted" id="cSub"></span></div>
+    <p class="muted" id="cStruct" style="margin:0"></p>
     <div>
       <div class="label" style="margin-bottom:6px">Käufer / Verkäufer · letzte 6 Std.</div>
       <div class="volbar" aria-label="Käufer- und Verkäufervolumen"><span class="b" id="vB" style="width:50%">50 %</span><span class="s" id="vS" style="width:50%">50 %</span></div>
@@ -258,7 +259,7 @@ tr.done td{color:var(--muted)}
       <div class="tablebox">
         <table><thead><tr><th>Strategie</th><th>Stimme</th><th>Treffer</th><th>Gewicht</th></tr></thead><tbody id="cBody"></tbody></table>
       </div>
-      <p class="muted" style="margin:8px 0 0">Treffer = wie oft die Strategie in den letzten 30 Tagen richtig lag (Kurs 3 Std. später in ihrer Richtung). Unter 50 % zählt sie nicht mit. Volumen ist eine Schätzung aus dem Futures-Volumen, kein echtes Orderbuch.</p>
+      <p class="muted" style="margin:8px 0 0">15 Strategien inkl. Markttechnik (BOS, CHoCH, Hoch/Tief-Folge H1 und 4h), Fair Value Gaps, Liquiditäts-Sweeps und Premium/Discount. Treffer = wie oft die Strategie in den letzten 30 Tagen richtig lag (Kurs 3 Std. später in ihrer Richtung). Unter 50 % zählt sie nicht mit. Volumen ist eine Schätzung aus dem Futures-Volumen, kein echtes Orderbuch.</p>
     </details>
   </section>
 
@@ -555,6 +556,7 @@ async function loadConf(){
     const el=$('cDir');el.textContent=dn;el.className='conf-dir '+(c.direction==='long'?'pos':c.direction==='short'?'neg':'');
     $('cSub').textContent=(c.agree!=null?c.agree+' von '+c.active+' Strategien einig · ':'')+'Stärke '+(c.confidence||0)+' %';
     if(c.updatedAt){const d=new Date(c.updatedAt);if(!isNaN(d))$('cUpd').textContent=d.toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'});}
+    if(c.structure){const st=c.structure,f=v=>v==null?'–':fmt(v,1);$('cStruct').textContent='Markttechnik: Trend '+st.trend+' · letzter BOS '+f(st.lastBOS)+' · CHoCH '+f(st.lastCHoCH)+(st.fvg&&st.fvg.length?' · nächste FVG '+f(st.fvg[0][0])+'–'+f(st.fvg[0][1]):'');}
     if(c.volume){const b=Math.max(0,Math.min(100,+c.volume.buyPct||50));$('vB').style.width=b+'%';$('vS').style.width=(100-b)+'%';$('vB').textContent='Käufer '+b+' %';$('vS').textContent=(100-b)+' % Verkäufer';}
     const tb=$('cBody');tb.textContent='';
     (c.strategies||[]).forEach(x=>{const tr=document.createElement('tr');

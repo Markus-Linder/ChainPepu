@@ -98,6 +98,23 @@ def main():
     ax.text(n + 0.5, last, f" {last:,.1f}".replace(",", "."), color=BG, fontsize=9, va="center",
             bbox=dict(boxstyle="round,pad=0.25", fc=FG, ec="none"))
 
+    # market structure: fair value gaps, BOS, CHoCH
+    for g in plan.get("fvg", []) or []:
+        lo, hi = sorted((float(g[0]), float(g[1])))
+        if hi < YLO or lo > YHI:
+            continue
+        col = UP if (len(g) < 3 or str(g[2]).startswith("bull")) else DOWN
+        ax.add_patch(Rectangle((n - 25, lo), 25, hi - lo, facecolor="none", edgecolor=col, hatch="///", alpha=0.45, lw=0.8))
+        ax.text(n - 24.5, hi, "FVG", color=col, fontsize=7.5, va="bottom")
+    for key, lbl, col in (("bos", "BOS", "#9aa7ff"), ("choch", "CHoCH", "#d79bff")):
+        v = plan.get(key)
+        if v is None:
+            continue
+        v = float(v)
+        if YLO <= v <= YHI:
+            ax.axhline(v, color=col, lw=1.1, ls="-.", alpha=0.9)
+            ax.text(1, v, f" {lbl} {v:,.1f}".replace(",", "."), color=col, fontsize=8, va="bottom", fontweight="bold")
+
     # entry / tp / sl
     if plan.get("entry"):
         lo, hi = zone(plan["entry"])
@@ -136,7 +153,7 @@ def main():
         s.set_visible(False)
     bias_txt = {"long": "LONG", "short": "SHORT"}.get(bias, "ABWARTEN")
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=1))).strftime("%d.%m. %H:%M")
-    fig.text(0.015, 0.965, f"XAUUSD Spot · H1 · Bias {bias_txt} · {now} MEZ", color=FG, fontsize=13, fontweight="bold")
+    fig.text(0.015, 0.965, f"XAUUSD (NAGA) · H1 · Bias {bias_txt} · {now} MEZ", color=FG, fontsize=13, fontweight="bold")
     if plan.get("title"):
         fig.text(0.015, 0.93, plan["title"], color=MUTED, fontsize=10)
     fig.tight_layout(rect=(0, 0, 1, 0.91))
