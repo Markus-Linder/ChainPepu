@@ -1,0 +1,77 @@
+{
+  "updatedAt": "2026-11-29T17:07:29Z",
+  "price": 3651.8,
+  "direction": "long",
+  "confidence": 74,
+  "score": 0.736,
+  "agree": 6,
+  "active": 7,
+  "volume": {
+    "buyPct": 70,
+    "sellPct": 30,
+    "hours": 6,
+    "note": "Schätzung aus Futures-Volumen (Schlusskurs-Lage), kein echtes Orderbuch"
+  },
+  "strategies": [
+    {
+      "name": "EMA-Trend 20/50",
+      "vote": 1,
+      "hitRate": 56,
+      "signals": 284,
+      "weight": 0.063
+    },
+    {
+      "name": "Marktstruktur H1",
+      "vote": 1,
+      "hitRate": 56,
+      "signals": 313,
+      "weight": 0.059
+    },
+    {
+      "name": "MACD",
+      "vote": 1,
+      "hitRate": 56,
+      "signals": 227,
+      "weight": 0.059
+    },
+    {
+      "name": "RSI-Momentum",
+      "vote": 1,
+      "hitRate": 58,
+      "signals": 262,
+      "weight": 0.076
+    },
+    {
+      "name": "RSI-Umkehr",
+      "vote": 0,
+      "hitRate": 46,
+      "signals": 67,
+      "weight": 0.0
+    },
+    {
+      "name": "VWAP (5 Tage)",
+      "vote": 1,
+      "hitRate": 56,
+      "signals": 402,
+      "weight": 0.057
+    },
+    {
+      "name": "Ausbruch 20 Kerzen",
+      "vote": 0,
+      "hitRate": 62,
+      "signals": 55,
+      "weight": 0.118
+    },
+    {
+      "name": "Volumen-Delta 6h",
+      "vote": 1,
+      "hitRate": 51,
+      "signals": 309,
+      "weight": 0.015
+    }
+  ],
+  "test": {
+    "lookaheadHours": 3,
+    "bars": 455
+  }
+}

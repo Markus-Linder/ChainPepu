@@ -155,6 +155,14 @@ tr.done td{color:var(--muted)}
 .nrow .when{font-family:var(--mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
 .imp{width:10px;height:10px;border-radius:50%;background:var(--gold)} .imp.High{background:var(--loss)}
 .nrow.past{opacity:.45}
+
+.volbar{display:flex;height:26px;border-radius:10px;overflow:hidden;font-family:var(--mono);font-size:.78rem;font-weight:600}
+.volbar span{display:flex;align-items:center;padding:0 10px;color:var(--card);white-space:nowrap;min-width:0}
+.volbar .b{background:var(--win)} .volbar .s{background:var(--loss);justify-content:flex-end}
+.conf-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.conf-dir{font-family:var(--display);font-size:1.4rem;font-weight:700}
+.vote{font-family:var(--mono);font-weight:600;text-align:center}
+.vote.l{color:var(--win)} .vote.s{color:var(--loss)} .vote.n{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -236,6 +244,22 @@ tr.done td{color:var(--muted)}
     <div class="head"><h2 id="nH">Wichtige US-News</h2><span class="muted" id="nUpd"></span></div>
     <div class="nlist" id="nList"><p class="muted" style="margin:0">Termine werden geladen …</p></div>
     <p class="muted" style="margin:0">Rot = hohe Wirkung. Im Sperrfenster (meist 30 Min davor bis 15 Min danach) nicht handeln.</p>
+  </section>
+
+  <section class="card" aria-labelledby="cH">
+    <div class="head"><h2 id="cH">Strategie-Abgleich</h2><span class="muted" id="cUpd"></span></div>
+    <div class="conf-top"><span class="conf-dir" id="cDir">–</span><span class="muted" id="cSub"></span></div>
+    <div>
+      <div class="label" style="margin-bottom:6px">Käufer / Verkäufer · letzte 6 Std.</div>
+      <div class="volbar" aria-label="Käufer- und Verkäufervolumen"><span class="b" id="vB" style="width:50%">50 %</span><span class="s" id="vS" style="width:50%">50 %</span></div>
+    </div>
+    <details>
+      <summary>Einzelne Strategien</summary>
+      <div class="tablebox">
+        <table><thead><tr><th>Strategie</th><th>Stimme</th><th>Treffer</th><th>Gewicht</th></tr></thead><tbody id="cBody"></tbody></table>
+      </div>
+      <p class="muted" style="margin:8px 0 0">Treffer = wie oft die Strategie in den letzten 30 Tagen richtig lag (Kurs 3 Std. später in ihrer Richtung). Unter 50 % zählt sie nicht mit. Volumen ist eine Schätzung aus dem Futures-Volumen, kein echtes Orderbuch.</p>
+    </details>
   </section>
 
   <section class="card" aria-labelledby="mH">
@@ -523,6 +547,22 @@ function newsTick(){
     r.append(i,t,w);l.appendChild(r);});
 }
 loadNews();setInterval(newsTick,1000);setInterval(loadNews,10*60000);
+
+// --- Strategie-Abgleich ---
+async function loadConf(){
+  try{const r=await fetch('confluence.json?'+Date.now(),{cache:'no-store'});const c=await r.json();
+    const dn={long:'▲ Long',short:'▼ Short',offen:'◆ Offen'}[c.direction]||'–';
+    const el=$('cDir');el.textContent=dn;el.className='conf-dir '+(c.direction==='long'?'pos':c.direction==='short'?'neg':'');
+    $('cSub').textContent=(c.agree!=null?c.agree+' von '+c.active+' Strategien einig · ':'')+'Stärke '+(c.confidence||0)+' %';
+    if(c.updatedAt){const d=new Date(c.updatedAt);if(!isNaN(d))$('cUpd').textContent=d.toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'});}
+    if(c.volume){const b=Math.max(0,Math.min(100,+c.volume.buyPct||50));$('vB').style.width=b+'%';$('vS').style.width=(100-b)+'%';$('vB').textContent='Käufer '+b+' %';$('vS').textContent=(100-b)+' % Verkäufer';}
+    const tb=$('cBody');tb.textContent='';
+    (c.strategies||[]).forEach(x=>{const tr=document.createElement('tr');
+      const v=x.vote>0?['▲','l']:x.vote<0?['▼','s']:['–','n'];
+      [x.name,v[0],x.hitRate+' %',x.weight>0?String(x.weight):'zählt nicht'].forEach((t,i)=>{const td=document.createElement('td');td.textContent=t;if(i===1)td.className='vote '+v[1];tb.appendChild(tr).appendChild(td);});});
+  }catch(e){}
+}
+loadConf();setInterval(loadConf,10*60000);
 $('btnWin').addEventListener('click',()=>add(1));
 $('btnLoss').addEventListener('click',()=>add(-1));
 $('saveLev').addEventListener('click',()=>{const l=Math.round(parse($('lev').value));if(!(l>=1&&l<=1000)){toast('Hebel zwischen 1 und 1000.');return;}lev=l;lsSet('gs_lev',lev);render();toast('Hebel gespeichert');});
@@ -558,7 +598,7 @@ async function analysis(){
 }
 render();livePrice();analysis();
 setInterval(livePrice,60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();livePrice();analysis();if(typeof loadNews==='function')loadNews();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();livePrice();analysis();if(typeof loadNews==='function')loadNews();if(typeof loadConf==='function')loadConf();}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
