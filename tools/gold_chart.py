@@ -63,7 +63,10 @@ def main():
     lows = [r[3] for r in rows] + [last]
     highs = [r[2] for r in rows] + [last]
     tps = plan.get("tp") or []
-    for v in list(tps) + ([plan["sl"]] if plan.get("sl") else []):
+    extra = []
+    for so in plan.get("stops", []) or []:
+        extra += [float(so[k]) for k in ("price", "sl", "tp") if so.get(k) is not None]
+    for v in list(tps) + ([plan["sl"]] if plan.get("sl") else []) + extra:
         lows.append(float(v)); highs.append(float(v))
     pad = (max(highs) - min(lows)) * 0.08
     global YLO, YHI
@@ -114,6 +117,25 @@ def main():
         if YLO <= v <= YHI:
             ax.axhline(v, color=col, lw=1.1, ls="-.", alpha=0.9)
             ax.text(1, v, f" {lbl} {v:,.1f}".replace(",", "."), color=col, fontsize=8, va="bottom", fontweight="bold")
+
+    # breakout stop orders: [{"type": "buy"|"sell", "price": x, "sl": y, "tp": z}]
+    for so in plan.get("stops", []) or []:
+        buy = str(so.get("type", "buy")).lower().startswith("b")
+        col = UP if buy else DOWN
+        p = float(so["price"])
+        ax.hlines(p, n - 6, xmax, color=col, lw=1.8, ls=(0, (4, 2)))
+        ax.text(n - 5.5, p, ("Buy Stop " if buy else "Sell Stop ") + f"{p:,.1f}".replace(",", "."),
+                color=col, fontsize=8.5, va="bottom" if buy else "top", fontweight="bold")
+        ax.annotate("", xy=(n + 2, p + (4 if buy else -4)), xytext=(n + 2, p),
+                    arrowprops=dict(arrowstyle="-|>", color=col, lw=1.6))
+        if so.get("sl") is not None:
+            s_ = float(so["sl"])
+            ax.hlines(s_, n - 6, n + 6, color=DOWN, lw=1, ls=":")
+            ax.text(n + 6.2, s_, f"SL {s_:,.1f}".replace(",", "."), color=DOWN, fontsize=7.5, va="center")
+        if so.get("tp") is not None:
+            t_ = float(so["tp"])
+            ax.hlines(t_, n - 6, n + 6, color=GOLD, lw=1, ls=":")
+            ax.text(n + 6.2, t_, f"TP {t_:,.1f}".replace(",", "."), color=GOLD, fontsize=7.5, va="center")
 
     # entry / tp / sl
     if plan.get("entry"):
