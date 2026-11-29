@@ -146,6 +146,15 @@ tr.done td{color:var(--muted)}
 .dircard.long{box-shadow:inset 0 0 0 2px var(--win)} .dircard.short{box-shadow:inset 0 0 0 2px var(--loss)}
 .pause{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .pause b{font-family:var(--mono);font-size:1.2rem}
+
+.newsban{display:flex;flex-direction:column;gap:4px}
+.newsban b{font-family:var(--display);font-size:1.05rem}
+.nlist{display:flex;flex-direction:column}
+.nrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:.88rem}
+.nrow:first-child{border-top:0}
+.nrow .when{font-family:var(--mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.imp{width:10px;height:10px;border-radius:50%;background:var(--gold)} .imp.High{background:var(--loss)}
+.nrow.past{opacity:.45}
 </style>
 </head>
 <body>
@@ -201,6 +210,8 @@ tr.done td{color:var(--muted)}
       <div class="stat"><b id="dayStop">−995 €</b><span>Tagesstopp</span></div>
       <div class="stat"><b id="hardStop">78 $</b><span>Notstopp</span></div>
     </div>
+    <div class="banner loss newsban" id="newsStop" hidden><b id="newsStopT"></b><span id="newsStopS"></span></div>
+    <div class="banner gold" id="newsSoon" hidden></div>
     <div class="banner gold" id="bannerLots" hidden></div>
     <div class="banner win" id="bannerWin" hidden>Tagesziel erreicht. Für heute Schluss.</div>
     <div class="banner loss" id="bannerLoss" hidden>Tagesstopp erreicht. Für heute Schluss.</div>
@@ -219,6 +230,12 @@ tr.done td{color:var(--muted)}
   <section class="card" aria-labelledby="listH">
     <div class="head"><h2 id="listH">Trades heute</h2><span class="muted num" id="count">0</span></div>
     <div class="tlist" id="list"><p class="muted" style="margin:0">Noch kein Trade. Betrag eingeben und Gewinn oder Verlust tippen.</p></div>
+  </section>
+
+  <section class="card" aria-labelledby="nH">
+    <div class="head"><h2 id="nH">Wichtige US-News</h2><span class="muted" id="nUpd"></span></div>
+    <div class="nlist" id="nList"><p class="muted" style="margin:0">Termine werden geladen …</p></div>
+    <p class="muted" style="margin:0">Rot = hohe Wirkung. Im Sperrfenster (meist 30 Min davor bis 15 Min danach) nicht handeln.</p>
   </section>
 
   <section class="card" aria-labelledby="mH">
@@ -423,6 +440,7 @@ function feedback(t){
   const daySum=tt.reduce((a,x)=>a+x.pnl,0);
   const goal=planEnd(s.day)-planEnd(s.day-1);
   // warnings first: they matter more than praise
+  if(typeof newsWindow==='function'){const w=newsWindow(t.ts);if(w.length){showFb('warn','⛔','Trade im News-Fenster',w[0].title+' um '+hm(w[0].t)+'. In diesem Zeitraum springt Gold oft 10–30 $ in Sekunden, Stopps rutschen durch. Warte, bis die Sperre vorbei ist.','Verstanden');return;}}
   if(t.pnl<0&&lossesInRow>=2){showFb('warn','✋',lossesInRow+' Verluste in Folge','Mach jetzt 15 Minuten Pause. Nicht versuchen, das sofort zurückzuholen. Der Markt läuft dir nicht weg.','Ok, ich mache Pause');return;}
   if(losses>=3){showFb('warn','🛑','3 Verluste heute','Laut Plan ist für heute Schluss. Morgen ist ein neuer Tag mit frischem Kopf.','Verstanden');return;}
   if(prev&&prev.pnl<0&&gapMin<15){showFb('warn','⏸','Trade in der Pause','Nur '+Math.max(1,Math.round(gapMin))+' Minuten nach einem Verlust. Genau hier passiert das Drehen und Hinterherjagen. Nächstes Mal die 15 Minuten abwarten.'+(DIR!=='none'?' Richtung bleibt '+dirName(DIR)+'.':''),'Verstanden');pauseTick();return;}
@@ -466,6 +484,45 @@ function autoDir(d){
 }
 (()=>{const v=lsGet('gs_dir',null);if(v&&v.date===today())$('dirSrc').textContent=v.manual?'selbst gewählt':'aus der Analyse';})();
 paintDir();setInterval(pauseTick,1000);
+
+// --- News-Sperre ---
+let NEWS=[];
+async function loadNews(){
+  try{const r=await fetch('news.json?'+Date.now(),{cache:'no-store'});const j=await r.json();
+    NEWS=(j.events||[]).map(e=>({...e,t:new Date(e.time).getTime()})).filter(e=>!isNaN(e.t));
+    if(j.updatedAt){const d=new Date(j.updatedAt);if(!isNaN(d))$('nUpd').textContent='Stand '+d.toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'});}
+  }catch(e){}
+  newsTick();
+}
+function newsWindow(ts){
+  return NEWS.filter(e=>ts>=e.t-(e.before||30)*60000&&ts<=e.t+(e.after||15)*60000);
+}
+const hm=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+const mmss=ms=>{ms=Math.max(0,ms);const m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);return (m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+':'+String(s).padStart(2,'0'));};
+function newsTick(){
+  const now=Date.now(),win=newsWindow(now);
+  const stop=$('newsStop'),soon=$('newsSoon');
+  if(win.length){
+    const end=Math.max(...win.map(e=>e.t+(e.after||15)*60000)),first=win[0];
+    stop.hidden=false;
+    $('newsStopT').textContent='⛔ Nicht handeln: '+[...new Set(win.map(e=>e.title))].join(', ');
+    $('newsStopS').textContent=(now<first.t?'News um '+hm(first.t)+' (in '+mmss(first.t-now)+')':'News um '+hm(first.t)+' veröffentlicht')+' · Sperre endet in '+mmss(end-now)+'.';
+  }else stop.hidden=true;
+  const next=NEWS.filter(e=>e.t-(e.before||30)*60000>now).sort((a,b)=>a.t-b.t)[0];
+  if(next&&next.t-now<3*3600000&&!win.length){soon.hidden=false;soon.textContent='⚠️ Um '+hm(next.t)+': '+next.title+'. Sperre ab '+hm(next.t-(next.before||30)*60000)+'. Offene Trades vorher schließen.';}
+  else soon.hidden=true;
+  // list: today + next 2 days
+  const l=$('nList');l.textContent='';
+  const from=new Date();from.setHours(0,0,0,0);
+  const items=NEWS.filter(e=>e.t>=from.getTime()&&e.t<from.getTime()+4*86400000);
+  if(!items.length){const p=document.createElement('p');p.className='muted';p.style.margin='0';p.textContent='Keine wichtigen US-News in den nächsten Tagen.';l.appendChild(p);return;}
+  items.forEach(e=>{const r=document.createElement('div');r.className='nrow'+(e.t+(e.after||15)*60000<now?' past':'');
+    const i=document.createElement('span');i.className='imp '+e.impact;
+    const t=document.createElement('span');t.textContent=e.title+(e.forecast?' · Prog. '+e.forecast:'');
+    const w=document.createElement('span');w.className='when';w.textContent=new Date(e.t).toLocaleDateString('de-DE',{weekday:'short'})+' '+hm(e.t);
+    r.append(i,t,w);l.appendChild(r);});
+}
+loadNews();setInterval(newsTick,1000);setInterval(loadNews,10*60000);
 $('btnWin').addEventListener('click',()=>add(1));
 $('btnLoss').addEventListener('click',()=>add(-1));
 $('saveLev').addEventListener('click',()=>{const l=Math.round(parse($('lev').value));if(!(l>=1&&l<=1000)){toast('Hebel zwischen 1 und 1000.');return;}lev=l;lsSet('gs_lev',lev);render();toast('Hebel gespeichert');});
@@ -501,7 +558,7 @@ async function analysis(){
 }
 render();livePrice();analysis();
 setInterval(livePrice,60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();livePrice();analysis();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();livePrice();analysis();if(typeof loadNews==='function')loadNews();}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
