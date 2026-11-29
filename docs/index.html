@@ -599,7 +599,7 @@ async function analysis(){
     fill('mRes',a.resistance);fill('mSup',a.support);}catch(e){}
 }
 render();livePrice();analysis();
-setInterval(livePrice,60000);
+setInterval(livePrice,60000);setInterval(analysis,5*60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();livePrice();analysis();if(typeof loadNews==='function')loadNews();if(typeof loadConf==='function')loadConf();}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
