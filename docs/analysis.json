@@ -1,26 +1,23 @@
 {
-  "updatedAt": "2026-11-28T09:00:00Z",
-  "bias": "Erholung im Abwärtstrend",
-  "summary": "Schluss Freitag bei 3.651,76 (NAGA). Die Woche hat 3.408 als Tief markiert und stark geschlossen. Übergeordnet bleibt der Trend abwärts.",
-  "next": "Hält 3.623, ist Long Richtung 3.666–3.674 bevorzugt. Fällt Gold unter 3.573, erst abwarten.",
+  "updatedAt": "2026-11-30T15:40:00Z",
+  "bias": "Offen – abwarten",
+  "summary": "Strategie-Abgleich ohne klare Richtung (2/9 bewährte Strategien, Stärke 3 %). Markttechnik H1: Trend abwärts, letzter BOS 3657.93. Kerzen schwanken um etwa 16 $ pro Stunde.",
+  "next": "Keine Order: warten, bis eine H1-Kerze über 3.661 oder unter 3.618 schließt.",
   "resistance": [
-    "3.666–3.674",
-    "3.703–3.743",
-    "3.823–3.883"
+    "3.656–3.661",
+    "3.673–3.677"
   ],
   "support": [
-    "3.619–3.625",
-    "3.573–3.583",
-    "3.533–3.538",
-    "3.408"
+    "3.618–3.621",
+    "3.603–3.610"
   ],
-  "direction": "long",
-  "flip": "3.573 (H1-Schluss darunter)",
+  "direction": "offen",
+  "flip": "3.661 / 3.618 (H1-Schluss darüber/darunter)",
   "calibration": {
     "date": "2026-11-27",
     "futures": 3668.5,
     "naga": 3651.76
   },
-  "price": 3651.76,
-  "offset": 16.74
+  "price": 3649.13,
+  "offset": 16.17
 }
