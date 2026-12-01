@@ -163,6 +163,17 @@ tr.done td{color:var(--muted)}
 .conf-dir{font-family:var(--display);font-size:1.4rem;font-weight:700}
 .vote{font-family:var(--mono);font-weight:600;text-align:center}
 .vote.l{color:var(--win)} .vote.s{color:var(--loss)} .vote.n{color:var(--muted)}
+
+.tfseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tfseg button{font:inherit;font-weight:600;font-size:.85rem;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.tfseg button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chartbox{position:relative;width:100%;height:340px;background:var(--sunk);border-radius:14px;overflow:hidden}
+.chartbox canvas{width:100%;height:100%;display:block}
+.cal{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.calrow{display:flex;gap:8px}
+.calrow input{flex:1;min-width:0;font-family:var(--mono);font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);color:var(--fg)}
+.idealine{display:block;font-family:var(--mono);font-size:.88rem;margin-top:4px}
+:root{--bos:#6f7dff;--choch:#b56bff}
 </style>
 </head>
 <body>
@@ -247,7 +258,7 @@ tr.done td{color:var(--muted)}
   </section>
 
   <section class="card" aria-labelledby="cH">
-    <div class="head"><h2 id="cH">Strategie-Abgleich</h2><span class="muted" id="cUpd"></span></div>
+    <div class="head"><h2 id="cH">Strategie-Abgleich live</h2><span class="muted" id="cUpd"></span></div>
     <div class="conf-top"><span class="conf-dir" id="cDir">–</span><span class="muted" id="cSub"></span></div>
     <p class="muted" id="cStruct" style="margin:0"></p>
     <div hidden>
@@ -264,16 +275,29 @@ tr.done td{color:var(--muted)}
   </section>
 
   <section class="card" aria-labelledby="mH">
-    <div class="head"><h2 id="mH">Markt</h2><span class="muted" id="mTime">Stand Fr., 27.11.</span></div>
-    <div class="bias"><span class="price" id="mPrice">– $</span><span class="pill" id="mLive">live</span><span class="pill gold" id="mBias">Erholung im Abwärtstrend</span></div>
-    <img id="mChart" src="chart.png" alt="H1-Chart mit Support- und Resistance-Zonen, Trendrichtung und Take-Profit" style="width:100%;border-radius:14px;display:block;background:var(--sunk)" onerror="this.hidden=true">
-    <div class="idea"><div class="label">Nächste Stunde</div><div id="mNext">Hält 3.640, ist Long Richtung 3.691 bevorzugt. Fällt Gold unter 3.590, erst abwarten.</div></div>
-    <div class="lv">
-      <div><div class="label">Widerstand</div><ul id="mRes"><li>3.683–3.691</li><li>3.720–3.760</li><li>3.840–3.900</li></ul></div>
-      <div><div class="label">Unterstützung</div><ul id="mSup"><li>3.640</li><li>3.590–3.550</li><li>3.500</li><li>3.425</li></ul></div>
+    <div class="head"><h2 id="mH">Markt live</h2><span class="muted" id="mTime">lädt …</span></div>
+    <div class="bias"><span class="price" id="mPrice">– $</span><span class="pill" id="mLive">live</span><span class="pill gold" id="mBias">–</span></div>
+    <div class="tfseg" role="group" aria-label="Zeitrahmen">
+      <button type="button" data-tf="5m" aria-pressed="false">5 Min</button>
+      <button type="button" data-tf="15m" aria-pressed="false">15 Min</button>
+      <button type="button" data-tf="1h" aria-pressed="true">1 Std</button>
     </div>
-    <p class="muted" id="mSum" style="margin:0">Die Woche hat 3.425 als Tief markiert und stark geschlossen. Übergeordnet bleibt der Trend abwärts.</p>
-    <p class="muted" style="margin:0">Kurs und alle Marken auf NAGA-Preise umgerechnet (abgeglichen mit deinem Schlusskurs vom 27.11.). Neue Analyse jede Stunde.</p>
+    <div class="chartbox"><canvas id="mCanvas" aria-label="Live-Chart mit Zonen, BOS, CHoCH, Einstieg, TP und SL"></canvas></div>
+    <div class="idea"><div class="label" id="mIdeaH">Order-Ideen (TP 2 $)</div><div id="mNext">Analyse läuft …</div></div>
+    <div class="lv">
+      <div><div class="label">Widerstand</div><ul id="mRes"></ul></div>
+      <div><div class="label">Unterstützung</div><ul id="mSup"></ul></div>
+    </div>
+    <p class="muted" id="mSum" style="margin:0"></p>
+    <details>
+      <summary>Kurs mit NAGA abgleichen</summary>
+      <div class="cal">
+        <label class="muted" for="calNaga">Aktueller NAGA-Kurs (Bid)</label>
+        <div class="calrow"><input id="calNaga" inputmode="decimal" placeholder="z. B. 3.648,20"><button class="chip" type="button" id="calBtn">Abgleichen</button></div>
+        <p class="muted" id="calInfo" style="margin:0"></p>
+      </div>
+    </details>
+    <p class="muted" style="margin:0">Live aus PAXG-Kursen (folgt Gold zu 99 %), jede Minute neu berechnet und auf NAGA-Preise umgerechnet. Vor dem Handeln kurz abgleichen: Abweichung meist unter 2 $.</p>
   </section>
 
   <section class="card">
@@ -322,6 +346,7 @@ tr.done td{color:var(--muted)}
 </div>
 
 
+<script src="engine.js"></script>
 <script>
 (function(){
 const START=6000,GOAL=60000,DAYS=15,F=Math.pow(GOAL/START,1/DAYS),FX=1.094;
@@ -557,22 +582,7 @@ function newsTick(){
 }
 loadNews();setInterval(newsTick,1000);setInterval(loadNews,10*60000);
 
-// --- Strategie-Abgleich ---
-async function loadConf(){
-  try{const r=await fetch('confluence.json?'+Date.now(),{cache:'no-store'});const c=await r.json();
-    const dn={long:'▲ Long',short:'▼ Short',offen:'◆ Offen'}[c.direction]||'–';
-    const el=$('cDir');el.textContent=dn;el.className='conf-dir '+(c.direction==='long'?'pos':c.direction==='short'?'neg':'');
-    $('cSub').textContent=(c.agree!=null?c.agree+' von '+c.active+' Strategien einig · ':'')+'Stärke '+(c.confidence||0)+' %';
-    if(c.updatedAt){const d=new Date(c.updatedAt);if(!isNaN(d))$('cUpd').textContent=d.toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'});}
-    if(c.structure){const st=c.structure,f=v=>v==null?'–':fmt(v,1);$('cStruct').textContent='Markttechnik: Trend '+st.trend+' · letzter BOS '+f(st.lastBOS)+' · CHoCH '+f(st.lastCHoCH)+(st.fvg&&st.fvg.length?' · nächste FVG '+f(st.fvg[0][0])+'–'+f(st.fvg[0][1]):'');}
-    if(c.volume){const b=Math.max(0,Math.min(100,+c.volume.buyPct||50));$('vB').style.width=b+'%';$('vS').style.width=(100-b)+'%';$('vB').textContent='Käufer '+b+' %';$('vS').textContent=(100-b)+' % Verkäufer';}
-    const tb=$('cBody');tb.textContent='';
-    (c.strategies||[]).forEach(x=>{const tr=document.createElement('tr');
-      const v=x.vote>0?['▲','l']:x.vote<0?['▼','s']:['–','n'];
-      [x.name,v[0],x.hitRate+' %',x.weight>0?String(x.weight):'zählt nicht'].forEach((t,i)=>{const td=document.createElement('td');td.textContent=t;if(i===1)td.className='vote '+v[1];tb.appendChild(tr).appendChild(td);});});
-  }catch(e){}
-}
-loadConf();setInterval(loadConf,10*60000);
+
 $('btnWin').addEventListener('click',()=>add(1));
 $('btnLoss').addEventListener('click',()=>add(-1));
 $('saveLev').addEventListener('click',()=>{const l=Math.round(parse($('lev').value));if(!(l>=1&&l<=1000)){toast('Hebel zwischen 1 und 1000.');return;}lev=l;lsSet('gs_lev',lev);render();toast('Hebel gespeichert');});
@@ -592,23 +602,72 @@ $('bkLoad').addEventListener('click',()=>{
   catch(e){toast('Das ist keine gültige Sicherung.');}
 });
 
-// market
-async function livePrice(){
-  try{const r=await fetch('https://api.gold-api.com/price/XAU',{cache:'no-store'});const j=await r.json();
-    if(typeof j.price==='number'&&j.price>100){price=j.price;lsSet('gs_price',price);render();}}
-  catch(e){}
+// --- Live-Analyse (engine.js) ---
+let TF=lsGet('gs_tf','1h'),OFF=+lsGet('gs_off',17),LAST=null,busy=false,prevKey=null;
+const tfBtns=[...document.querySelectorAll('.tfseg button')];
+function paintTf(){tfBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tf===TF)));}
+tfBtns.forEach(b=>b.addEventListener('click',()=>{TF=b.dataset.tf;lsSet('gs_tf',TF);paintTf();engineTick();}));
+paintTf();
+function cssv(n,f){try{return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||f;}catch(e){return f;}}
+function colors(){return {bg:cssv('--card','#fff'),fg:cssv('--fg','#111'),muted:cssv('--muted','#888'),line:cssv('--line','#ddd'),win:cssv('--win','#0a5'),loss:cssv('--loss','#c33'),gold:cssv('--gold','#b80'),bos:cssv('--bos','#67f'),choch:cssv('--choch','#a6f')};}
+const DN={long:'▲ Long',short:'▼ Short',offen:'◆ Offen'};
+function inMainSession(){const d=new Date(),m=d.getHours()*60+d.getMinutes();return (m>=540&&m<660)||(m>=870&&m<1020);}
+function setList(id,arr){const u=$(id);u.textContent='';(arr.length?arr:['–']).forEach(t=>{const li=document.createElement('li');li.textContent=t;u.appendChild(li);});}
+const zf=z=>z[1]-z[0]<1.7?fmt((z[0]+z[1])/2,1):fmt(z[0],1)+'–'+fmt(z[1],1);
+function paintMarket(R,nb){
+  const cf=R.cf,id=R.ideas;
+  $('mPrice').textContent=fmt(R.price,2)+' $';
+  $('mLive').textContent=R.open?'live':'Markt zu';$('mLive').className='pill '+(R.open?'win':'');
+  $('mTime').textContent='Stand '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  $('mBias').textContent=DN[cf.dir]+' · '+cf.agree+'/'+cf.active+' Strategien';
+  const el=$('cDir');el.textContent=DN[cf.dir];el.className='conf-dir '+(cf.dir==='long'?'pos':cf.dir==='short'?'neg':'');
+  $('cSub').textContent=cf.agree+' von '+cf.active+' bewährten Strategien einig · Stärke '+cf.confidence+' %';
+  $('cUpd').textContent='live';
+  const f1=v=>v==null?'–':fmt(v,1);
+  $('cStruct').textContent='Markttechnik H1: Trend '+(cf.trend>0?'aufwärts':cf.trend<0?'abwärts':'unklar')+' · letzter BOS '+f1(cf.bos)+' · CHoCH '+f1(cf.choch)+' · ATR H1 '+fmt(R.atrH1,1)+' $';
+  const tb=$('cBody');tb.textContent='';
+  cf.strategies.forEach(x=>{const tr=document.createElement('tr');const v=x.vote>0?['▲','l']:x.vote<0?['▼','s']:['–','n'];
+    [x.name,v[0],x.hitRate+' %',x.weight>0?String(x.weight):'zählt nicht'].forEach((t,i)=>{const td=document.createElement('td');td.textContent=t;if(i===1)td.className='vote '+v[1];tr.appendChild(td);});tb.appendChild(tr);});
+  if(id.flip!=null)$('flipTxt').textContent='Kippt bei '+fmt(id.flip,1)+' (H1-Schluss '+(cf.dir==='long'?'darunter':'darüber')+')';
+  else{const up=id.zonesR[0],dn=id.zonesS[0];$('flipTxt').textContent=(up&&dn)?'Richtung ab H1-Schluss über '+fmt(up[1],1)+' / unter '+fmt(dn[0],1):'';}
+  if(typeof autoDir==='function')autoDir(cf.dir);
+  const box=$('mNext');box.textContent='';const add2=(t,cls)=>{const s2=document.createElement('span');s2.className='idealine'+(cls?' '+cls:'');s2.textContent=t;box.appendChild(s2);};
+  if(nb){add2('⛔ News-Sperre: keine neuen Orders.','neg');}
+  else{
+    if(id.limit){const L=id.limit;add2((L.side==='buy'?'Limit Buy ':'Limit Sell ')+fmt(L.entry,1)+' · TP '+fmt(L.tp,1)+' · SL '+fmt(L.sl,1),L.side==='buy'?'pos':'neg');}
+    id.stops.forEach(s2=>add2((s2.side==='buy'?'Buy Stop ':'Sell Stop ')+fmt(s2.entry,1)+' · TP '+fmt(s2.tp,1)+' · SL '+fmt(s2.sl,1)+' (Ausbruch)',s2.side==='buy'?'pos':'neg'));
+    if(!id.limit&&!id.stops.length){const up=id.zonesR[0],dn=id.zonesS[0];add2(cf.dir==='offen'?'Keine Order: Richtung offen. Warten auf einen H1-Schluss über '+(up?fmt(up[1],1):'–')+' (Long) oder unter '+(dn?fmt(dn[0],1):'–')+' (Short).':'Keine passende Zone in Reichweite. Auf Rücksetzer an die nächste Zone warten.');}
+    if((id.limit||id.stops.length)){add2('Bei +1 $ Stopp auf Einstand. Nicht drehen.');if(!inMainSession())add2('Hinweis: außerhalb der Hauptzeiten (9–11 / 14:30–17 Uhr).','muted');}
+  }
+  setList('mRes',id.zonesR.map(zf));setList('mSup',id.zonesS.map(zf));
+  $('mSum').textContent=DN[cf.dir]+': '+cf.agree+' von '+cf.active+' bewährten Strategien einig (Stärke '+cf.confidence+' %). '+(cf.trend>0?'Struktur aufwärts (BOS).':cf.trend<0?'Struktur abwärts (BOS).':'Struktur unklar.')+' Gold bewegt sich gerade um etwa '+fmt(R.atrH1,0)+' $ pro Stunde.';
+  const cv=$('mCanvas');if(cv&&cv.clientWidth)GSEngine.draw(cv,R,colors());
+  // in-app alert on change
+  const key=cf.dir+'|'+(id.limit?id.limit.entry:'')+'|'+id.stops.map(x=>x.entry).join(',');
+  if(prevKey!==null&&key!==prevKey&&!nb){const t=id.limit?'Neue Idee: '+(id.limit.side==='buy'?'Limit Buy ':'Limit Sell ')+fmt(id.limit.entry,1):id.stops.length?'Neue Ausbruchs-Order':'Richtung: '+DN[cf.dir];toast(t);if(navigator.vibrate)navigator.vibrate([30,60,30]);}
+  prevKey=key;
 }
-async function analysis(){
-  const im=$('mChart');if(im){im.hidden=false;im.src='chart.png?'+Date.now();}
-  try{const r=await fetch('analysis.json?'+Date.now(),{cache:'no-store'});const a=await r.json();
-    if(a.updatedAt){const d=new Date(a.updatedAt);if(!isNaN(d))$('mTime').textContent='Analyse '+d.toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
-    if(typeof a.price==='number'&&a.price>100){$('mPrice').textContent=fmt(a.price,2)+' $';$('mLive').textContent='NAGA';$('mLive').className='pill gold';}if(a.bias)$('mBias').textContent=String(a.bias);if(a.flip)$('flipTxt').textContent='Kippt bei '+String(a.flip);if(a.direction&&typeof autoDir==='function')autoDir(String(a.direction));if(a.next)$('mNext').textContent=String(a.next);if(a.summary)$('mSum').textContent=String(a.summary);
-    const fill=(id,arr)=>{if(!Array.isArray(arr)||!arr.length)return;const u=$(id);u.textContent='';arr.slice(0,5).forEach(x=>{const li=document.createElement('li');li.textContent=String(x);u.appendChild(li);});};
-    fill('mRes',a.resistance);fill('mSup',a.support);}catch(e){}
+async function engineTick(){
+  if(busy||!window.GSEngine)return;busy=true;
+  try{
+    const nb=typeof newsWindow==='function'&&newsWindow(Date.now()).length>0;
+    const R=await GSEngine.run({offset:OFF,tf:TF,tp:2,newsBlock:nb});
+    LAST=R;price=R.price;lsSet('gs_price',price);paintMarket(R,nb);render();
+  }catch(e){$('mTime').textContent='Daten nicht erreichbar, neuer Versuch in 1 Min.';}
+  busy=false;
 }
-render();livePrice();analysis();
-setInterval(livePrice,60000);setInterval(analysis,5*60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();livePrice();analysis();if(typeof loadNews==='function')loadNews();if(typeof loadConf==='function')loadConf();}});
+$('calBtn').addEventListener('click',()=>{
+  const v=parse($('calNaga').value);
+  if(!LAST||!(v>100)){toast('Bitte den aktuellen NAGA-Kurs eintragen.');return;}
+  const raw=LAST.price-OFF;OFF=Math.round((v-raw)*100)/100;lsSet('gs_off',OFF);lsSet('gs_cal',{t:Date.now(),naga:v});
+  $('calNaga').value='';toast('Abgeglichen: Abstand '+fmt(OFF,2)+' $');engineTick();calInfo();
+});
+function calInfo(){const c=lsGet('gs_cal',null);$('calInfo').textContent='Abstand PAXG → NAGA: '+fmt(OFF,2)+' $'+(c?' · zuletzt abgeglichen '+new Date(c.t).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'}):' · noch nicht abgeglichen (Schätzwert)');}
+calInfo();
+window.addEventListener('resize',()=>{if(LAST){const cv=$('mCanvas');GSEngine.draw(cv,LAST,colors());}});
+render();engineTick();
+setInterval(engineTick,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();engineTick();if(typeof loadNews==='function')loadNews();}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
