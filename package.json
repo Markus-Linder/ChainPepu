@@ -1,0 +1,18 @@
+{
+  "name": "chainpepu",
+  "version": "0.1.0",
+  "description": "ChainPepu – an international multiplayer economy simulation: build a company, produce, ship and trade.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "TIME_SCALE=0.1 node --disable-warning=ExperimentalWarning --watch src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

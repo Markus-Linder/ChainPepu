@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChainPepu</title>
+  <meta name="description" content="Build your company. Produce, ship and trade in a living multiplayer world.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🚚 <strong>ChainPepu</strong> <span class="badge" data-i18n="beta"></span></div>
+    <div class="top-right">
+      <span id="balance" class="balance hidden"></span>
+      <select id="lang" aria-label="Language"></select>
+      <button id="logout" class="ghost hidden" data-i18n="auth.logout"></button>
+    </div>
+  </header>
+
+  <section id="auth" class="auth hidden">
+    <div class="card auth-card">
+      <h1>ChainPepu</h1>
+      <p class="muted" data-i18n="tagline"></p>
+      <form id="auth-form">
+        <label><span data-i18n="auth.username"></span><input name="username" autocomplete="username" required></label>
+        <label class="register-only"><span data-i18n="auth.company"></span><input name="company"></label>
+        <label><span data-i18n="auth.password"></span><input name="password" type="password" autocomplete="current-password" required minlength="8"></label>
+        <button type="submit" class="primary" id="auth-submit"></button>
+      </form>
+      <p class="muted register-only" id="start-capital"></p>
+      <button class="link" id="auth-switch"></button>
+    </div>
+  </section>
+
+  <main id="app" class="hidden">
+    <nav class="tabs" id="tabs"></nav>
+    <div id="view"></div>
+  </main>
+
+  <dialog id="dialog"><form method="dialog" id="dialog-form"></form></dialog>
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
