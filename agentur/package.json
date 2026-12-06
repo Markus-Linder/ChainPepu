@@ -1,0 +1,16 @@
+{
+  "name": "wowsite-agentur",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lead finder, website checker, letter generator and preview sites for the web agency.",
+  "scripts": {
+    "check": "node tools/check-websites.js",
+    "letters": "node tools/make-letters.js",
+    "serve": "node tools/serve.js",
+    "test": "node --test tools/*.test.js"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}

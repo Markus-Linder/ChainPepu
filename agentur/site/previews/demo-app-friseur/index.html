@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Salon Lumi – App</title>
+  <meta name="theme-color" content="#1d1a22">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <style>
+    :root { --bg: #1d1a22; --card: #2a2630; --card-2: #34303b; --rose: #e8b4a0; --rose-2: #b76e79; --ink: #f6f1ee; --muted: #a59da8; --ok: #7fd1ae;
+      --serif: Georgia, "Iowan Old Style", serif; --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: var(--sans); background: #0f0d12; color: var(--ink); min-height: 100svh; }
+    /* Desktop: show the app in a phone frame next to a short pitch. */
+    .stage { min-height: 100svh; display: grid; grid-template-columns: 1fr auto; gap: 60px; align-items: center; max-width: 1100px; margin: 0 auto; padding: 40px; }
+    .pitch h1 { font-family: var(--serif); font-size: 3rem; line-height: 1.05; margin: 0 0 1rem; font-weight: 500; }
+    .pitch h1 em { color: var(--rose); }
+    .pitch p { color: var(--muted); font-size: 1.1rem; line-height: 1.6; max-width: 30rem; }
+    .pitch li { margin: .5rem 0; color: var(--ink); }
+    .phone { width: 390px; height: 800px; border-radius: 54px; padding: 14px; background: #000; box-shadow: 0 0 0 2px #333, 0 40px 120px rgba(183, 110, 121, .35); position: relative; }
+    .phone::before { content: ""; position: absolute; top: 24px; left: 50%; transform: translateX(-50%); width: 120px; height: 32px; background: #000; border-radius: 20px; z-index: 10; }
+    .app { width: 100%; height: 100%; border-radius: 42px; overflow: hidden; background: var(--bg); position: relative; display: flex; flex-direction: column; }
+    @media (max-width: 900px) {
+      .stage { display: block; padding: 0; }
+      .pitch { display: none; }
+      .phone { width: 100%; height: 100svh; border-radius: 0; padding: 0; box-shadow: none; background: var(--bg); }
+      .phone::before { display: none; }
+      .app { border-radius: 0; }
+    }
+    .screen { flex: 1; overflow-y: auto; padding: 56px 20px 110px; display: none; animation: in .45s cubic-bezier(.2,.8,.2,1); }
+    .screen.active { display: block; }
+    @keyframes in { from { opacity: 0; transform: translateY(14px); } }
+    h2 { font-family: var(--serif); font-weight: 500; font-size: 1.9rem; margin: 0 0 1rem; }
+    h3 { font-size: 1rem; margin: 1.4rem 0 .7rem; color: var(--muted); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: .78rem; }
+    .hello { color: var(--muted); margin-bottom: .2rem; }
+    .card { background: var(--card); border-radius: 22px; padding: 18px; margin-bottom: 12px; }
+    .hero-card { background: linear-gradient(135deg, var(--rose), var(--rose-2)); color: #1d1a22; position: relative; overflow: hidden; }
+    .hero-card::after { content: ""; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255,255,255,.25); }
+    .hero-card b { font-family: var(--serif); font-size: 1.4rem; font-weight: 500; display: block; }
+    .btn { display: block; width: 100%; border: 0; border-radius: 16px; padding: 16px; font: inherit; font-weight: 700; cursor: pointer; background: var(--ink); color: var(--bg); transition: transform .15s; }
+    .btn:active { transform: scale(.97); }
+    .btn.rose { background: var(--rose); }
+    .btn.ghost { background: var(--card-2); color: var(--ink); }
+    .row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .chip { flex: none; border: 1.5px solid var(--card-2); background: var(--card); color: var(--ink); border-radius: 16px; padding: 12px 14px; font: inherit; cursor: pointer; text-align: center; min-width: 64px; transition: all .2s; }
+    .chip small { display: block; color: var(--muted); font-size: .75rem; }
+    .chip.sel { border-color: var(--rose); background: rgba(232, 180, 160, .15); }
+    .chip:disabled { opacity: .3; text-decoration: line-through; }
+    .service { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; border: 1.5px solid transparent; transition: border-color .2s; }
+    .service.sel { border-color: var(--rose); }
+    .service span { color: var(--muted); font-size: .85rem; }
+    .stylists { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stylist { text-align: center; cursor: pointer; padding: 12px 6px; }
+    .avatar { width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 6px; display: grid; place-items: center; font-family: var(--serif); font-size: 1.4rem; color: #1d1a22; }
+    .stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 16px 0; }
+    .stamp { aspect-ratio: 1; border-radius: 50%; border: 2px dashed var(--card-2); display: grid; place-items: center; font-size: 1.3rem; }
+    .stamp.on { border: none; background: linear-gradient(135deg, var(--rose), var(--rose-2)); animation: pop .5s cubic-bezier(.3,1.6,.5,1); }
+    @keyframes pop { from { transform: scale(0) rotate(-40deg); } }
+    .code { font-family: ui-monospace, monospace; font-size: 1.6rem; letter-spacing: .2em; text-align: center; padding: 18px; background: #fff; color: #111; border-radius: 16px; }
+    .tabs { position: absolute; left: 12px; right: 12px; bottom: 14px; display: grid; grid-template-columns: repeat(4, 1fr); background: rgba(42, 38, 48, .92); backdrop-filter: blur(14px); border-radius: 26px; padding: 8px; }
+    .tabs button { background: none; border: 0; color: var(--muted); font: inherit; font-size: .72rem; display: grid; gap: 2px; justify-items: center; padding: 6px; cursor: pointer; border-radius: 18px; }
+    .tabs button.active { color: var(--ink); background: var(--card-2); }
+    .tabs i { font-style: normal; font-size: 1.25rem; }
+    .toast { position: absolute; left: 20px; right: 20px; top: 54px; background: var(--ok); color: #10301f; padding: 14px; border-radius: 16px; font-weight: 600; transform: translateY(-200%); opacity: 0; transition: transform .5s cubic-bezier(.2,.9,.2,1), opacity .3s; z-index: 20; }
+    .toast.show { transform: none; opacity: 1; }
+    .list-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--card-2); }
+    .list-item:last-child { border: 0; }
+    .muted { color: var(--muted); }
+    .badge { display: inline-block; background: var(--card-2); border-radius: 99px; padding: 2px 10px; font-size: .75rem; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="pitch">
+      <p style="color:var(--rose);letter-spacing:.2em;text-transform:uppercase;font-size:.8rem;font-weight:700">App-Entwurf für Salon Lumi</p>
+      <h1>Ihre eigene App – <em>auf dem Handy</em> Ihrer Kundinnen.</h1>
+      <p>Probieren Sie es direkt aus: Termin buchen, Stempel sammeln und rechts unten in die Inhaber-Ansicht wechseln.</p>
+      <ul><li>📅 Online-Termine rund um die Uhr</li><li>⭐ Digitale Stempelkarte statt Papier</li><li>🔔 Erinnerungen, weniger Ausfälle</li><li>📲 Installierbar ohne App Store</li></ul>
+      <p>Auf dem Handy öffnen und „Zum Startbildschirm hinzufügen“ – fertig.</p>
+    </div>
+    <div class="phone"><div class="app">
+      <div class="toast" id="toast"></div>
+
+      <section class="screen active" id="s-home">
+        <div class="hello" id="greet">Guten Tag</div>
+        <h2>Willkommen bei <em>Lumi</em></h2>
+        <div class="card hero-card"><b id="next-title">Zeit für etwas Neues?</b><div id="next-sub">Buchen Sie Ihren Wunschtermin in 30 Sekunden.</div></div>
+        <button class="btn rose" data-go="book">Termin buchen</button>
+        <h3>Ihre Stempelkarte</h3>
+        <div class="card" data-go="stamps" style="cursor:pointer"><div style="display:flex;justify-content:space-between"><span><b id="stamp-count">0</b> von 10 Stempeln</span><span class="muted">→</span></div>
+          <div class="muted" style="font-size:.85rem;margin-top:4px">Der 10. Besuch: Pflege-Behandlung gratis</div></div>
+        <h3>Aktuell</h3>
+        <div class="card"><b>✨ Glossing-Wochen</b><div class="muted">Zu jedem Färbetermin ein Glanz-Finish gratis – nur im Dezember.</div></div>
+        <div class="card"><b>🕐 Öffnungszeiten</b><div class="muted">Di–Fr 9–19 Uhr · Sa 9–15 Uhr</div></div>
+      </section>
+
+      <section class="screen" id="s-book">
+        <h2>Termin buchen</h2>
+        <h3>Behandlung</h3><div id="services"></div>
+        <h3>Bei wem?</h3><div class="stylists" id="stylists"></div>
+        <h3>Wann?</h3><div class="row" id="days"></div><div class="row" id="slots" style="margin-top:10px"></div>
+        <button class="btn" id="confirm" style="margin-top:18px" disabled>Termin bestätigen</button>
+      </section>
+
+      <section class="screen" id="s-stamps">
+        <h2>Stempelkarte</h2>
+        <div class="card"><div class="muted">Zeigen Sie diesen Code an der Kasse:</div><div class="stamps" id="stamps"></div>
+          <div class="code" id="code">LUMI·4821</div></div>
+        <button class="btn ghost" id="demo-stamp">Demo: Stempel erhalten</button>
+      </section>
+
+      <section class="screen" id="s-owner">
+        <h2>Für den Salon</h2>
+        <p class="muted" style="margin-top:-.5rem">Ihre Ansicht als Inhaberin: alle Buchungen live.</p>
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Heute & demnächst</b><span class="badge" id="count">0</span></div><div id="bookings"></div></div>
+        <div class="card"><b>Auslastung diese Woche</b><div style="display:flex;gap:6px;align-items:flex-end;height:90px;margin-top:12px" id="chart"></div></div>
+      </section>
+
+      <nav class="tabs">
+        <button class="active" data-go="home"><i>🏠</i>Start</button>
+        <button data-go="book"><i>📅</i>Buchen</button>
+        <button data-go="stamps"><i>⭐</i>Stempel</button>
+        <button data-go="owner"><i>👩‍💼</i>Salon</button>
+      </nav>
+    </div></div>
+  </div>
+
+  <script>
+    const SERVICES = [['Schnitt & Föhnen', 45, 49], ['Farbe & Schnitt', 120, 129], ['Balayage', 180, 219], ['Pflege-Ritual', 30, 35]];
+    const STYLISTS = [['Mara', '#e8b4a0'], ['Jonas', '#c9a7e8'], ['Elif', '#a7e8c9']];
+    const store = { get: (k, d) => JSON.parse(localStorage.getItem(`lumi-${k}`) ?? JSON.stringify(d)), set: (k, v) => localStorage.setItem(`lumi-${k}`, JSON.stringify(v)) };
+    const sel = { service: null, stylist: 0, day: 0, slot: null };
+    const $ = (s) => document.querySelector(s);
+    const fmtDay = (d) => d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
+    const dayDate = (i) => { const d = new Date(); d.setDate(d.getDate() + i + 1); return d; };
+
+    function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2600); }
+    function go(name) {
+      document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === `s-${name}`));
+      document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.go === name));
+      render();
+    }
+    document.addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
+
+    function renderBook() {
+      $('#services').innerHTML = SERVICES.map(([n, min, p], i) => `<div class="card service ${sel.service === i ? 'sel' : ''}" data-s="${i}"><div><b>${n}</b><br><span>${min} Min.</span></div><b>${p} €</b></div>`).join('');
+      $('#stylists').innerHTML = STYLISTS.map(([n, c], i) => `<div class="card stylist ${sel.stylist === i ? 'service sel' : ''}" data-st="${i}"><div class="avatar" style="background:${c}">${n[0]}</div>${n}</div>`).join('');
+      $('#days').innerHTML = Array.from({ length: 10 }, (_, i) => { const d = dayDate(i); const closed = d.getDay() === 0 || d.getDay() === 1; return `<button class="chip ${sel.day === i ? 'sel' : ''}" data-d="${i}" ${closed ? 'disabled' : ''}><small>${d.toLocaleDateString('de-DE', { weekday: 'short' })}</small>${d.getDate()}.</button>`; }).join('');
+      // Pseudo-random taken slots per day and stylist, so the calendar looks real.
+      const taken = (h) => ((sel.day * 7 + sel.stylist * 3 + h) % 4) === 0;
+      $('#slots').innerHTML = ['09:00', '10:00', '11:30', '13:00', '14:30', '16:00', '17:30'].map((s, h) => `<button class="chip ${sel.slot === s ? 'sel' : ''}" data-t="${s}" ${taken(h) ? 'disabled' : ''}>${s}</button>`).join('');
+      $('#confirm').disabled = sel.service === null || !sel.slot;
+    }
+    $('#s-book').addEventListener('click', (e) => {
+      const s = e.target.closest('[data-s]'), st = e.target.closest('[data-st]'), d = e.target.closest('[data-d]'), t = e.target.closest('[data-t]');
+      if (s) sel.service = +s.dataset.s; if (st) sel.stylist = +st.dataset.st; if (d && !d.disabled) { sel.day = +d.dataset.d; sel.slot = null; } if (t && !t.disabled) sel.slot = t.dataset.t;
+      renderBook();
+    });
+    $('#confirm').addEventListener('click', () => {
+      const b = { service: SERVICES[sel.service][0], price: SERVICES[sel.service][2], stylist: STYLISTS[sel.stylist][0], day: dayDate(sel.day).toISOString(), slot: sel.slot };
+      store.set('bookings', [...store.get('bookings', []), b]);
+      Object.assign(sel, { service: null, slot: null });
+      toast(`✓ Gebucht: ${b.service}, ${fmtDay(new Date(b.day))} um ${b.slot}`);
+      go('home');
+    });
+
+    function renderStamps(animateLast = false) {
+      const n = store.get('stamps', 3);
+      $('#stamp-count').textContent = n;
+      $('#stamps').innerHTML = Array.from({ length: 10 }, (_, i) => `<div class="stamp ${i < n ? 'on' : ''}" style="${i < n && !(animateLast && i === n - 1) ? 'animation:none' : ''}">${i < n ? '✂️' : i === 9 ? '🎁' : ''}</div>`).join('');
+    }
+    $('#demo-stamp').addEventListener('click', () => { const n = store.get('stamps', 3); if (n >= 10) { store.set('stamps', 0); toast('🎁 Gutschein eingelöst – die Karte startet neu!'); renderStamps(); return; } store.set('stamps', n + 1); renderStamps(true); toast(n + 1 === 10 ? '🎉 Karte voll! Ihre Pflege-Behandlung ist gratis.' : '⭐ Neuer Stempel!'); });
+
+    function renderHome() {
+      const h = new Date().getHours();
+      $('#greet').textContent = h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend';
+      const next = store.get('bookings', []).sort((a, b) => a.day.localeCompare(b.day))[0];
+      if (next) { $('#next-title').textContent = `${next.service} bei ${next.stylist}`; $('#next-sub').textContent = `${fmtDay(new Date(next.day))} um ${next.slot} · Wir freuen uns auf Sie!`; }
+      renderStamps();
+    }
+    function renderOwner() {
+      const demo = [{ service: 'Balayage', stylist: 'Mara', slot: '10:00', name: 'S. Keller' }, { service: 'Schnitt & Föhnen', stylist: 'Jonas', slot: '11:30', name: 'T. Brandt' }];
+      const mine = store.get('bookings', []).map((b) => ({ ...b, name: 'Sie (App)' }));
+      const all = [...mine, ...demo];
+      $('#count').textContent = all.length;
+      $('#bookings').innerHTML = all.map((b) => `<div class="list-item"><div><b>${b.slot}</b> ${b.service}<br><span class="muted">${b.name}</span></div><span class="muted">${b.stylist}</span></div>`).join('');
+      $('#chart').innerHTML = [62, 80, 74, 95, 88].map((v, i) => `<div style="flex:1;text-align:center"><div style="height:${v * .7}px;background:linear-gradient(var(--rose),var(--rose-2));border-radius:8px 8px 4px 4px"></div><small class="muted">${['Di', 'Mi', 'Do', 'Fr', 'Sa'][i]}</small></div>`).join('');
+    }
+    function render() { renderHome(); renderBook(); renderOwner(); }
+    render();
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  </script>
+  <script src="../_shared/vorschau.js" data-slug="demo-app-friseur" data-firma="Salon Lumi" data-paket="app" defer></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Netlify / Cloudflare Pages: drafts and order page are never indexed.
+/previews/*
+  X-Robots-Tag: noindex, nofollow
+/bestellen/*
+  X-Robots-Tag: noindex, nofollow

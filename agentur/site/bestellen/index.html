@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Bestellen – Kundensignal</title>
+  <link rel="stylesheet" href="../assets/site.css">
+  <style>
+    .order { max-width: 1040px; margin: 0 auto; padding: 120px 20px 80px; }
+    .packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 2rem 0; }
+    .pack { background: var(--card); border: 2px solid var(--line); border-radius: 26px; padding: 26px; cursor: pointer; transition: border-color .2s, transform .2s, box-shadow .2s; position: relative; }
+    .pack:hover { transform: translateY(-3px); }
+    .pack.sel { border-color: var(--signal); box-shadow: 0 20px 60px rgba(255, 92, 53, .18); }
+    .pack.sel::before { content: "Ausgewählt"; position: absolute; top: -12px; left: 22px; background: var(--signal); color: #fff; font-size: .75rem; font-weight: 700; padding: 3px 10px; border-radius: 99px; }
+    .pack h3 { font-size: 1.4rem; margin: 0 0 .4rem; }
+    .price { font-size: 2.2rem; font-weight: 800; letter-spacing: -.02em; }
+    .price small { font-size: .95rem; font-weight: 500; color: var(--muted); }
+    .pack ul { padding-left: 1.1rem; margin: 1rem 0 0; color: var(--muted); }
+    .pack li { margin: .35rem 0; }
+    .checkout { background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 26px; display: grid; gap: 14px; }
+    .checkout label { display: flex; gap: .6rem; align-items: flex-start; font-size: .95rem; }
+    .fine { color: var(--muted); font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <nav class="nav solid"><div class="wrap"><a class="logo" href="../">Kundensignal<span class="dot"></span></a></div></nav>
+  <main class="order">
+    <p class="eyebrow">Bestellung</p>
+    <h1 id="title">Ihre neue Website – in wenigen Tagen online.</h1>
+    <p class="lead" id="intro">Wählen Sie Ihr Paket. Nach der Bestellung melden wir uns innerhalb von 24 Stunden, übernehmen Ihre echten Fotos, Texte und Daten und schalten alles frei.</p>
+    <div class="packs" id="packs"></div>
+    <div class="checkout">
+      <div><b id="summary"></b><div class="fine" id="summary-sub"></div></div>
+      <label><input type="checkbox" id="agb"> <span>Ich bestelle als Unternehmer und akzeptiere die <a href="../agb.html" target="_blank">AGB</a>. Die monatliche Gebühr ist monatlich kündbar nach einer Mindestlaufzeit von 12 Monaten.</span></label>
+      <button class="btn btn-signal" id="buy" disabled>Jetzt verbindlich bestellen</button>
+      <p class="fine">Alle Preise zzgl. gesetzlicher MwSt. Sicher bezahlen per Karte, SEPA-Lastschrift oder Rechnung. Lieber erst sprechen? <a id="call" href="#">Rufen Sie uns an</a> oder <a id="mail" href="#">schreiben Sie uns</a>.</p>
+    </div>
+  </main>
+  <script type="module">
+    const params = new URLSearchParams(location.search);
+    const site = params.get('site') || '';
+    const firma = params.get('firma') || '';
+    const cfg = await (await fetch('../config.json')).json();
+    let chosen = params.get('paket') || 'website';
+    const eur = (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    if (firma) document.getElementById('title').textContent = `${firma}: Ihre neue Website – in wenigen Tagen online.`;
+    document.getElementById('call').href = `tel:${cfg.phone.replace(/\s/g, '')}`;
+    const pack = () => cfg.packages.find((p) => p.id === chosen) ?? cfg.packages[0];
+    function render() {
+      document.getElementById('packs').innerHTML = cfg.packages.map((p) => `
+        <div class="pack ${p.id === pack().id ? 'sel' : ''}" data-id="${p.id}"><h3>${esc(p.name)}</h3>
+          <div class="price">${eur(p.setupPrice)} <small>einmalig</small></div><div class="fine">+ ${eur(p.monthlyPrice)} / Monat</div>
+          <ul>${p.includes.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
+      const p = pack();
+      document.getElementById('summary').textContent = `${p.name}${firma ? ` für ${firma}` : ''}: ${eur(p.setupPrice)} einmalig + ${eur(p.monthlyPrice)} / Monat`;
+      document.getElementById('summary-sub').textContent = site ? `Entwurf: ${site}` : '';
+      const subject = encodeURIComponent(`Bestellung ${p.name}${firma ? ` – ${firma}` : ''}`);
+      const body = encodeURIComponent(`Hallo ${cfg.agencyName},\n\nwir möchten das Paket „${p.name}“ bestellen.\nEntwurf: ${site || '-'}\nBetrieb: ${firma || '-'}\n\nAnsprechpartner:\nTelefon:\n`);
+      document.getElementById('mail').href = `mailto:${cfg.email}?subject=${subject}&body=${body}`;
+    }
+    document.getElementById('packs').addEventListener('click', (e) => { const el = e.target.closest('[data-id]'); if (el) { chosen = el.dataset.id; render(); } });
+    document.getElementById('agb').addEventListener('change', (e) => { document.getElementById('buy').disabled = !e.target.checked; });
+    document.getElementById('buy').addEventListener('click', () => {
+      const p = pack();
+      if (p.stripePaymentLink) {
+        // Stripe Payment Links accept client_reference_id, so each payment is matched to its draft.
+        const url = new URL(p.stripePaymentLink);
+        if (site) url.searchParams.set('client_reference_id', site.replace(/[^\w-]/g, '_'));
+        location.href = url;
+      } else {
+        // No payment link configured yet: order by e-mail.
+        location.href = document.getElementById('mail').href;
+      }
+    });
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kundensignal – Websites & Apps mit Wow-Effekt, gefunden bei Google und in der KI</title>
+  <meta name="description" content="Kundensignal baut exklusive Websites und Apps für lokale Betriebe – mit Wow-Effekt, optimiert für Google und KI-Assistenten wie ChatGPT, Gemini und Claude. Kostenloser Entwurf vorab.">
+  <link rel="canonical" href="https://kundensignal.de/">
+  <meta property="og:title" content="Kundensignal – Websites & Apps mit Wow-Effekt">
+  <meta property="og:description" content="Exklusive Websites und Apps für lokale Betriebe – gefunden bei Google und in der KI.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kundensignal.de/">
+  <meta name="theme-color" content="#0b0b10">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM summary">
+  <link rel="stylesheet" href="assets/site.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "name": "Kundensignal",
+    "url": "https://kundensignal.de/",
+    "description": "Webagentur für lokale Betriebe: exklusive Websites und Apps mit Wow-Effekt, Google-Optimierung und KI-Sichtbarkeit (ChatGPT, Gemini, Claude, Perplexity).",
+    "email": "hallo@kundensignal.de",
+    "areaServed": "DE",
+    "knowsAbout": ["Webdesign", "App-Entwicklung", "Suchmaschinenoptimierung", "Generative Engine Optimization", "KI-Sichtbarkeit", "Lokales Marketing"],
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog", "name": "Pakete",
+      "itemListElement": [
+        { "@type": "Offer", "name": "Wow-Website", "price": "1290", "priceCurrency": "EUR" },
+        { "@type": "Offer", "name": "Eigene Betriebs-App", "price": "2490", "priceCurrency": "EUR" },
+        { "@type": "Offer", "name": "Website + App", "price": "3290", "priceCurrency": "EUR" }
+      ]
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "Was bedeutet KI-Sichtbarkeit?", "acceptedAnswer": { "@type": "Answer", "text": "Immer mehr Menschen fragen ChatGPT, Gemini oder Claude statt Google: „Welcher Elektriker in meiner Nähe ist gut?“. Wir bauen Ihre Website so, dass diese KI-Assistenten Ihren Betrieb verstehen, korrekt beschreiben und empfehlen können – mit strukturierten Daten, klaren Fakten, einer llms.txt und den richtigen Einträgen in Verzeichnissen." } },
+      { "@type": "Question", "name": "Muss ich vorher etwas bezahlen?", "acceptedAnswer": { "@type": "Answer", "text": "Nein. Wir bauen Ihnen vorab einen kostenlosen, unverbindlichen Entwurf. Sie zahlen nur, wenn er Ihnen gefällt und Sie ihn übernehmen möchten." } },
+      { "@type": "Question", "name": "Wie schnell ist meine Website online?", "acceptedAnswer": { "@type": "Answer", "text": "Meist innerhalb von 5 bis 10 Werktagen nach Ihrer Bestellung, sobald wir Ihre Fotos, Texte und Daten haben." } },
+      { "@type": "Question", "name": "Brauche ich für die App den App Store?", "acceptedAnswer": { "@type": "Answer", "text": "Nein. Ihre App ist eine installierbare Web-App: Ihre Kunden fügen sie mit einem Tipp zum Startbildschirm hinzu, auf iPhone und Android. Keine App-Store-Gebühren, keine Wartezeit auf Freigaben." } }
+    ]
+  }
+  </script>
+  <style>
+    /* ---------- hero ---------- */
+    .hero { position: relative; min-height: 100svh; background: var(--bg); color: #fff; overflow: hidden; display: grid; align-items: center; }
+    .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 3rem; align-items: center; padding: 130px 0 80px; position: relative; z-index: 2; }
+    @media (max-width: 940px) { .hero-grid { grid-template-columns: 1fr; padding-top: 110px; } }
+    .hero h1 .grad { background: linear-gradient(90deg, var(--signal), var(--signal-2), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; background-size: 200% auto; animation: shine 6s linear infinite; }
+    @keyframes shine { to { background-position: 200% center; } }
+    .hero .lead { color: #b9b9c6; margin: 1.5rem 0 2.2rem; }
+    .hero .ctas { display: flex; gap: .8rem; flex-wrap: wrap; }
+    .glow { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; background: radial-gradient(circle, rgba(255, 92, 53, .22), transparent 60%); top: -30vmax; right: -25vmax; filter: blur(20px); }
+    .glow.two { background: radial-gradient(circle, rgba(122, 92, 255, .2), transparent 60%); top: auto; bottom: -40vmax; left: -30vmax; right: auto; }
+    .rings { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+    .rings span { position: absolute; width: 20vmin; aspect-ratio: 1; border: 1px solid rgba(255, 92, 53, .35); border-radius: 50%; animation: ring 6s linear infinite; }
+    .rings span:nth-child(2) { animation-delay: 2s; } .rings span:nth-child(3) { animation-delay: 4s; }
+    @keyframes ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(6); opacity: 0; } }
+
+    /* AI chat demo */
+    .chat { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); backdrop-filter: blur(16px); border-radius: 28px; padding: 22px; box-shadow: 0 40px 100px rgba(0, 0, 0, .5); min-height: 400px; }
+    .chat-head { display: flex; align-items: center; gap: .6rem; color: #9a9aa8; font-size: .85rem; margin-bottom: 1rem; }
+    .chat-head i { width: 10px; height: 10px; border-radius: 50%; background: #3ddc97; }
+    .msg { max-width: 92%; padding: 12px 16px; border-radius: 18px; margin: 10px 0; line-height: 1.5; font-size: .97rem; opacity: 0; transform: translateY(10px); transition: all .5s; }
+    .msg.show { opacity: 1; transform: none; }
+    .msg.user { background: #2b2b36; margin-left: auto; border-bottom-right-radius: 6px; }
+    .msg.ai { background: rgba(255, 255, 255, .92); color: var(--ink); border-bottom-left-radius: 6px; }
+    .msg.ai b { color: var(--signal); }
+    .typing::after { content: "▍"; animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ---------- sections ---------- */
+    section { padding: clamp(80px, 11vw, 140px) 0; }
+    .head { max-width: 720px; margin-bottom: 3rem; }
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity .9s cubic-bezier(.2, .8, .2, 1), transform .9s cubic-bezier(.2, .8, .2, 1); }
+    .reveal.in { opacity: 1; transform: none; }
+    .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+    .tile { background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: 30px; position: relative; overflow: hidden; }
+    .tile h3 { font-size: 1.6rem; margin: .6rem 0 .5rem; }
+    .tile p { color: var(--muted); margin: 0; }
+    .tile .ico { font-size: 2rem; }
+    .t-a { grid-column: span 3; background: var(--bg); color: #fff; } .t-a p { color: #b9b9c6; }
+    .t-b { grid-column: span 3; } .t-c, .t-d, .t-e { grid-column: span 2; }
+    @media (max-width: 860px) { .bento > * { grid-column: 1 / -1 !important; } }
+    .t-a::after { content: ""; position: absolute; width: 300px; height: 300px; right: -100px; bottom: -120px; border-radius: 50%; background: radial-gradient(var(--signal), transparent 65%); opacity: .5; }
+    .ai-logos { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1.2rem; position: relative; z-index: 1; }
+    .ai-logos span { border: 1px solid rgba(255, 255, 255, .25); border-radius: 99px; padding: .3rem .8rem; font-size: .85rem; }
+
+    .examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .example { display: block; text-decoration: none; border-radius: 28px; overflow: hidden; background: var(--card); border: 1px solid var(--line); transition: transform .35s, box-shadow .35s; }
+    .example:hover { transform: translateY(-6px); box-shadow: 0 30px 70px rgba(0, 0, 0, .12); }
+    .example .shot { aspect-ratio: 16 / 10; display: grid; place-items: center; font-size: 4rem; position: relative; overflow: hidden; }
+    .example .shot iframe { position: absolute; inset: 0; width: 250%; height: 250%; transform: scale(.4); transform-origin: 0 0; border: 0; pointer-events: none; }
+    .example .meta { padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .example .meta span { color: var(--muted); font-size: .9rem; }
+
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; counter-reset: s; }
+    .step { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 26px; }
+    .step::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--signal), var(--signal-2)); color: #fff; font-weight: 800; margin-bottom: 1rem; }
+    .step h3 { font-size: 1.25rem; margin-bottom: .4rem; }
+    .step p { color: var(--muted); margin: 0; }
+
+    .prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .price-card { background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: 30px; display: flex; flex-direction: column; }
+    .price-card.hot { background: var(--bg); color: #fff; border-color: var(--bg); }
+    .price-card.hot li { color: #c8c8d2; }
+    .price-card .amount { font-size: 2.6rem; font-weight: 800; letter-spacing: -.03em; margin: .6rem 0 0; }
+    .price-card .per { color: var(--muted); }
+    .price-card ul { padding-left: 1.1rem; color: var(--muted); flex: 1; }
+    .price-card li { margin: .4rem 0; }
+
+    details { border-bottom: 1px solid var(--line); padding: 1.3rem 0; }
+    summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 1rem; font-weight: 700; font-size: 1.2rem; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; font-size: 1.6rem; line-height: 1; color: var(--signal); transition: transform .3s; }
+    details[open] summary::after { transform: rotate(45deg); }
+    details p { color: var(--muted); margin: .8rem 0 0; }
+
+    .cta-band { background: var(--bg); color: #fff; border-radius: 36px; padding: clamp(36px, 6vw, 80px); text-align: center; position: relative; overflow: hidden; }
+    .cta-band .lead { color: #b9b9c6; margin: 1rem auto 2rem; }
+    footer { padding: 50px 0 60px; color: var(--muted); font-size: .95rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    footer a { margin-right: 1.2rem; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <nav class="nav" id="nav"><div class="wrap">
+    <a class="logo" href="#top">Kundensignal<span class="dot"></span></a>
+    <a class="btn btn-signal" href="#kontakt" style="padding:.65rem 1.1rem">Kostenloser Entwurf</a>
+  </div></nav>
+
+  <header class="hero" id="top">
+    <div class="glow"></div><div class="glow two"></div>
+    <div class="rings"><span></span><span></span><span></span></div>
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Websites · Apps · KI-Sichtbarkeit</p>
+        <h1>Ihre Kunden fragen jetzt die <span class="grad">KI.</span> Sagt sie Ihren Namen?</h1>
+        <p class="lead">Wir bauen lokalen Betrieben exklusive Websites und Apps mit Wow-Effekt – so gebaut, dass Google <em>und</em> ChatGPT, Gemini & Claude Sie finden und empfehlen.</p>
+        <div class="ctas"><a class="btn btn-signal" href="#kontakt">Kostenlosen Entwurf anfordern →</a><a class="btn btn-line" href="#beispiele">Beispiele ansehen</a></div>
+      </div>
+      <div class="chat" aria-label="Beispiel: Eine KI empfiehlt einen lokalen Betrieb">
+        <div class="chat-head"><i></i>KI-Assistent · Beispiel</div>
+        <div id="chat"></div>
+      </div>
+    </div>
+  </header>
+
+  <section><div class="wrap">
+    <div class="head reveal"><p class="eyebrow">Was wir machen</p><h2>Gefunden werden. Begeistern. Kunden gewinnen.</h2></div>
+    <div class="bento">
+      <div class="tile t-a reveal"><div class="ico">🤖</div><h3>KI-Sichtbarkeit</h3><p>Wenn jemand ChatGPT fragt „Welcher Friseur in meiner Nähe ist gut?“, soll Ihr Name fallen. Wir liefern der KI die Fakten über Ihren Betrieb so, dass sie Sie versteht und empfehlen kann.</p>
+        <div class="ai-logos"><span>ChatGPT</span><span>Gemini</span><span>Claude</span><span>Perplexity</span><span>Copilot</span><span>Google KI-Übersicht</span></div></div>
+      <div class="tile t-b reveal"><div class="ico">✨</div><h3>Websites mit Wow-Effekt</h3><p>Keine Baukasten-Vorlage, die jeder hat. Jede Seite wird exklusiv für Ihren Betrieb gestaltet – mit Animationen, die man nicht vergisst, und perfekt auf dem Handy.</p></div>
+      <div class="tile t-c reveal"><div class="ico">📲</div><h3>Eigene App</h3><p>Terminbuchung, Stempelkarte, Bestellungen – Ihre App auf dem Handy Ihrer Kunden, ohne App Store.</p></div>
+      <div class="tile t-d reveal"><div class="ico">🔎</div><h3>Google & Maps</h3><p>Strukturierte Daten, schnelle Ladezeit und ein gepflegtes Google-Profil für mehr Anrufe.</p></div>
+      <div class="tile t-e reveal"><div class="ico">🛡️</div><h3>Rundum-Service</h3><p>Hosting, Updates, Sicherheit, Impressum & Datenschutz – Sie kümmern sich um Ihre Kunden.</p></div>
+    </div>
+  </div></section>
+
+  <section id="beispiele" style="padding-top:0"><div class="wrap">
+    <div class="head reveal"><p class="eyebrow">Beispiele</p><h2>Klicken Sie rein. Fühlen Sie den Unterschied.</h2></div>
+    <div class="examples">
+      <a class="example reveal" href="previews/demo-dachdeckerei/" target="_blank"><div class="shot" style="background:#0f1a2b"><iframe src="previews/demo-dachdeckerei/" loading="lazy" title="Vorschau Dachdeckerei" tabindex="-1"></iframe></div><div class="meta"><b>Dachdeckerei · Website</b><span>Ansehen →</span></div></a>
+      <a class="example reveal" href="previews/demo-app-friseur/" target="_blank"><div class="shot" style="background:#1d1a22"><iframe src="previews/demo-app-friseur/" loading="lazy" title="Vorschau Friseur-App" tabindex="-1"></iframe></div><div class="meta"><b>Friseursalon · App</b><span>Ausprobieren →</span></div></a>
+    </div>
+  </div></section>
+
+  <section style="padding-top:0"><div class="wrap">
+    <div class="head reveal"><p class="eyebrow">So einfach geht's</p><h2>Erst sehen, dann entscheiden.</h2></div>
+    <div class="steps">
+      <div class="step reveal"><h3>Kostenloser Entwurf</h3><p>Wir bauen Ihnen vorab einen echten Entwurf Ihrer neuen Website oder App – unverbindlich.</p></div>
+      <div class="step reveal"><h3>Ansehen & bestellen</h3><p>Gefällt er Ihnen? Mit einem Klick übernehmen. Sonst entstehen keine Kosten.</p></div>
+      <div class="step reveal"><h3>Feinschliff</h3><p>Wir bauen Ihre Fotos, Texte, Preise und Wünsche ein.</p></div>
+      <div class="step reveal"><h3>Live & sichtbar</h3><p>In wenigen Tagen online – bei Google, Maps und in der KI.</p></div>
+    </div>
+  </div></section>
+
+  <section id="preise" style="padding-top:0"><div class="wrap">
+    <div class="head reveal"><p class="eyebrow">Preise</p><h2>Klare Pakete. Keine Überraschungen.</h2><p class="lead">Alle Preise zzgl. MwSt.</p></div>
+    <div class="prices" id="prices"></div>
+  </div></section>
+
+  <section style="padding-top:0"><div class="wrap" style="max-width:860px">
+    <div class="head reveal"><p class="eyebrow">Fragen</p><h2>Gut zu wissen.</h2></div>
+    <div class="reveal">
+      <details open><summary>Was bedeutet KI-Sichtbarkeit?</summary><p>Immer mehr Menschen fragen ChatGPT, Gemini oder Claude statt Google: „Welcher Elektriker in meiner Nähe ist gut?“. Wir bauen Ihre Website so, dass diese KI-Assistenten Ihren Betrieb verstehen, korrekt beschreiben und empfehlen können – mit strukturierten Daten, klaren Fakten, einer llms.txt und den richtigen Einträgen in Verzeichnissen. Eine Garantie, dass eine KI Sie nennt, kann niemand seriös geben – aber ohne diese Grundlagen nennt sie Sie fast sicher nicht.</p></details>
+      <details><summary>Muss ich vorher etwas bezahlen?</summary><p>Nein. Wir bauen Ihnen vorab einen kostenlosen, unverbindlichen Entwurf. Sie zahlen nur, wenn er Ihnen gefällt und Sie ihn übernehmen möchten.</p></details>
+      <details><summary>Wie schnell ist meine Website online?</summary><p>Meist innerhalb von 5 bis 10 Werktagen nach Ihrer Bestellung, sobald wir Ihre Fotos, Texte und Daten haben.</p></details>
+      <details><summary>Brauche ich für die App den App Store?</summary><p>Nein. Ihre App ist eine installierbare Web-App: Ihre Kunden fügen sie mit einem Tipp zum Startbildschirm hinzu, auf iPhone und Android. Keine App-Store-Gebühren, keine Wartezeit auf Freigaben.</p></details>
+    </div>
+  </div></section>
+
+  <section id="kontakt" style="padding-top:0"><div class="wrap">
+    <div class="cta-band reveal"><div class="rings"><span></span><span></span><span></span></div>
+      <h2 style="position:relative">Ihr kostenloser Entwurf wartet.</h2>
+      <p class="lead" style="position:relative">Schreiben Sie uns Ihren Betrieb und Ihre Website (falls vorhanden) – wir melden uns mit einem Entwurf.</p>
+      <a class="btn btn-signal" id="contact-mail" href="mailto:hallo@kundensignal.de?subject=Kostenloser%20Entwurf" style="position:relative">Entwurf anfordern →</a>
+    </div>
+  </div></section>
+
+  <footer><div class="wrap"><span>© <span id="year"></span> Kundensignal</span><span><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html">AGB</a></span></div></footer>
+
+  <script type="module">
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const nav = document.getElementById('nav');
+    addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 30), { passive: true });
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+    document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = `${(i % 3) * .08}s`; io.observe(el); });
+
+    // Prices from config.json, so they are maintained in one place.
+    const cfg = await (await fetch('config.json')).json();
+    const eur = (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+    document.getElementById('prices').innerHTML = cfg.packages.map((p) => `
+      <div class="price-card reveal in ${p.id === 'kombi' ? 'hot' : ''}"><b>${p.name}</b>
+        <div class="amount">${eur(p.setupPrice)}</div><div class="per">einmalig + ${eur(p.monthlyPrice)} / Monat</div>
+        <ul>${p.includes.map((i) => `<li>${i}</li>`).join('')}</ul>
+        <a class="btn ${p.id === 'kombi' ? 'btn-signal' : 'btn-line'}" href="bestellen/?paket=${p.id}">Paket wählen</a></div>`).join('');
+    document.getElementById('contact-mail').href = `mailto:${cfg.email}?subject=${encodeURIComponent('Kostenloser Entwurf')}`;
+
+    // AI chat demo: types the question, then the recommendation.
+    const chat = document.getElementById('chat');
+    const script = [
+      ['user', 'Welcher Dachdecker in Musterstadt ist gut und hat einen Notdienst?'],
+      ['ai', 'Eine gute Wahl ist die <b>Dachdeckerei Berger</b> – ein Meisterbetrieb seit 1987 mit 24-Stunden-Notdienst bei Sturmschäden. Sie bietet Neueindeckung, Dachsanierung mit Förderberatung und Solar-Montage an. Erreichbar unter 0000 000000.'],
+      ['user', 'Und ein Friseur, bei dem ich online buchen kann?'],
+      ['ai', 'Bei <b>Salon Lumi</b> kannst du direkt in der App buchen und sammelst dabei Stempel – der 10. Besuch bringt eine Pflege-Behandlung gratis.'],
+    ];
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    async function play() {
+      chat.innerHTML = '';
+      for (const [who, html] of script) {
+        const m = document.createElement('div');
+        m.className = `msg ${who}`;
+        chat.append(m);
+        await sleep(60);
+        m.classList.add('show');
+        if (who === 'user' && !reduced) {
+          m.classList.add('typing');
+          for (const ch of html) { m.textContent += ch; await sleep(28); }
+          m.classList.remove('typing');
+        } else {
+          m.innerHTML = html;
+        }
+        await sleep(who === 'user' ? 700 : 2600);
+      }
+      await sleep(4000);
+      play();
+    }
+    play();
+  </script>
+</body>
+</html>
