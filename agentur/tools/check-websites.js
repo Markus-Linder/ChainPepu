@@ -71,7 +71,7 @@ export function analyze({ finalUrl, html, ms, robots, llms, httpsWorks }) {
 
   // AI visibility
   const ldBlocks = [...html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
-  const hasLocalBusiness = ldBlocks.some((b) => /LocalBusiness|Organization|Restaurant|Store|Service|HomeAndConstructionBusiness|HealthAndBeautyBusiness/i.test(b));
+  const hasLocalBusiness = ldBlocks.some((b) => /LocalBusiness|Organization|Restaurant|Store|Service|Business|Contractor|Electrician|Plumber|Locksmith|Painter|Salon|Dentist|Physician|Bakery|Cafe|Bar|Hotel|AutoRepair|Shop/i.test(b));
   if (!hasLocalBusiness) add(10, 'Keine strukturierten Daten – KI-Assistenten und Google verstehen den Betrieb schlecht');
   const blocked = AI_BOTS.filter((bot) => new RegExp(`user-agent:\\s*${bot}[\\s\\S]*?disallow:\\s*/\\s`, 'i').test(`${robots}\n`));
   if (blocked.length) add(10, `Sperrt KI-Suchen aus (${blocked.join(', ')})`);

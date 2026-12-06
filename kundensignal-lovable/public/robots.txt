@@ -1,0 +1,19 @@
+# Search engines and AI assistants are welcome on the agency site.
+User-agent: *
+Disallow: /previews/
+Disallow: /bestellen
+Disallow: /admin
+
+# AI search and assistants (explicitly allowed).
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
+Disallow: /previews/
+Disallow: /bestellen
+Disallow: /admin
+
+Sitemap: https://kundensignal.de/sitemap.xml

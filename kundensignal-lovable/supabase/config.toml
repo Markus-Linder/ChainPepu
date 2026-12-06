@@ -1,0 +1,3 @@
+# Supabase CLI config (only the parts this project needs).
+[functions.check-website]
+verify_jwt = true
