@@ -40,7 +40,7 @@ Danach http://localhost:4000 öffnen (Agentur-Seite, Beispiele und Bestellseite)
 ## Der Ablauf
 
 ### 1. Betriebe finden
-Eine CSV-Datei in `leads/` anlegen (Spalten: `name,branche,adresse,telefon,website`) oder von Claude erstellen lassen („Suche Elektriker in Augsburg“). Nur öffentlich zugängliche **Firmendaten** sammeln, kein Scraping von Google Maps.
+Eine CSV-Datei in `leads/` anlegen (Spalten: `name;branche;bundesland;ansprechpartner;strasse;plz_ort;telefon;website;quelle`, wie im Admin-Import) oder von Claude erstellen lassen („Suche Elektriker in Augsburg“). Nur öffentlich zugängliche **Firmendaten** sammeln, kein Scraping von Google Maps.
 
 ### 2. Websites prüfen
 ```bash

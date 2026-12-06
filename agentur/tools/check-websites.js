@@ -128,7 +128,8 @@ async function main() {
   }));
   results.sort((a, b) => b.score - a.score);
   const base = input.replace(/\.csv$/i, '');
-  const cols = ['score', 'name', 'branche', 'adresse', 'telefon', 'website', 'ladezeit_s', 'ergebnis'];
+  const known = ['score', 'name', 'branche', 'bundesland', 'ansprechpartner', 'strasse', 'plz_ort', 'adresse', 'telefon', 'website', 'quelle', 'ladezeit_s', 'ergebnis'];
+  const cols = known.filter((c) => results.some((r) => r[c] !== undefined));
   fs.writeFileSync(`${base}.ergebnis.csv`, `﻿${toCsv(results, cols)}`);
   fs.writeFileSync(`${base}.ergebnis.json`, JSON.stringify(results, null, 2));
   console.log(`\n${results.length} Betriebe geprüft → ${path.basename(base)}.ergebnis.csv`);
