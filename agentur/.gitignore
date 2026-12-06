@@ -1,2 +1,5 @@
 briefe/*.pdf
 leads/*.ergebnis.*
+# Real lead lists contain personal data (owner names) – never commit them (repository is public).
+leads/*
+!leads/beispiel-*.csv
