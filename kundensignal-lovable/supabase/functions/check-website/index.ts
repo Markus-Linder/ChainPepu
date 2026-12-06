@@ -62,6 +62,8 @@ async function check(website: string) {
   let httpsWorks = true;
   try {
     page = await get(site.replace(/^http:/i, "https:"));
+    // A server error on https (or a proxy answering 503 for a failed TLS connection) → try plain http.
+    if (page.status >= 500) throw new Error(`https ${page.status}`);
   } catch (e) {
     if ((e as Error).message === "Interne Adresse") throw e;
     httpsWorks = false;

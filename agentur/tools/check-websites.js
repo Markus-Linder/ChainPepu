@@ -91,6 +91,8 @@ async function checkBusiness(b) {
   let httpsWorks = true;
   try {
     page = await get(site.replace(/^http:/i, 'https:'));
+    // A server error on https (or a proxy answering 503 for a failed TLS connection) → try plain http.
+    if (page.status >= 500) throw new Error(`https ${page.status}`);
   } catch {
     httpsWorks = false;
     try {
