@@ -64,3 +64,32 @@ Charts, Ligen und Open Stage sind bewusst nicht käuflich. Das hält das Ranking
 - **Verdienen:** Es gibt keine anderen Nutzer, also sind deren Ausgaben simuliert (`sparkRate`, `communityWeight`, `INVITEE_RATE`). Die angezeigten Beträge sind keine Prognose. Auszahlung ist nicht angebunden; dafür braucht es ein Server-Ledger, einen Zahlungsanbieter mit Identitätsprüfung und eine rechtliche Prüfung.
 - **Einladungen:** Der Code wird erzeugt und geteilt, aber noch nicht serverseitig eingelöst. Der Knopf „Demo: Einladung eingelöst“ erscheint nur im Entwicklungsmodus.
 - **Drops:** Laufen in der Demo alle 15 Minuten, die Konkurrenz um Plätze ist simuliert. Founder-Nummern vergibt später der Server in Anmeldereihenfolge.
+
+## Backend (Supabase)
+
+Das Schema liegt in `supabase/migrations/`. Die App ist noch **nicht** daran angeschlossen – sie läuft weiter mit lokalen Demo-Daten.
+
+- Clients lesen über Row Level Security und schreiben nie direkt in Tabellen. Hypes, Spotlights, Drops und Anmeldung laufen über die Funktionen `onboard`, `hype`, `boost`, `claim_drop`; gelesen wird über `book` und `my_wallet`.
+- Der ONYX Split wird serverseitig in `onyx_private.distribute` gebucht. Bonus-Sparks werden zuerst verbraucht und schütten nie aus.
+- Käufe schreibt nur der Server gut: `credit_purchase` ist ausschließlich mit dem `service_role`-Schlüssel aufrufbar und pro Transaktion idempotent.
+- Für Creator, die noch nicht in der App sind, sammelt sich ihr Anteil als `unclaimed` an.
+
+Einrichten:
+
+```bash
+npx supabase login
+```
+
+```bash
+npx supabase link --project-ref <deine-projekt-ref>
+```
+
+```bash
+npx supabase db push
+```
+
+Tests laufen gegen ein blankes Postgres (`00_stub.sql` bildet Supabase-Rollen und `auth.uid()` nach):
+
+```bash
+for f in supabase/tests/00_stub.sql supabase/migrations/*.sql supabase/tests/10_economy.sql; do psql -q -v ON_ERROR_STOP=1 -d onyx_test -f $f; done
+```
