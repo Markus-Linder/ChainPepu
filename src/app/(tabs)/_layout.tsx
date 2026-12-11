@@ -26,7 +26,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: 'Book', tabBarIcon: icon('search') }} />
       <Tabs.Screen name="charts" options={{ title: 'Charts', tabBarIcon: icon('trending-up') }} />
       <Tabs.Screen name="drops" options={{ title: 'Drops', tabBarIcon: icon('flash') }} />
-      <Tabs.Screen name="circle" options={{ title: 'Circle', tabBarIcon: icon('people') }} />
+      <Tabs.Screen name="earn" options={{ title: 'Verdienen', tabBarIcon: icon('wallet') }} />
       <Tabs.Screen name="me" options={{ title: 'Ich', tabBarIcon: icon('person-circle') }} />
     </Tabs>
   );

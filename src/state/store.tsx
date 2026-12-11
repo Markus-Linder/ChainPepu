@@ -2,9 +2,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { SEED_CREATORS, type Creator } from '@/lib/data';
+import { circleAccrued, creatorAccrued, LEAGUE_WEIGHT, scoutAccrued, spend, splitCents, stakeShare, type Stake } from '@/lib/economy';
 import { rank, type Ranked } from '@/lib/ranking';
 
-const KEY = 'onyx.state.v1';
+const KEY = 'onyx.state.v2';
 export const FREE_HYPES = 5;
 export const HYPE_SPARK_COST = 5;
 export const BOOSTS = [
@@ -38,6 +39,13 @@ type Persisted = {
   boosts: Record<string, number>;
   pro: boolean;
   dropCycle: number;
+  /** Anteil von `sparks`, der gekauft wurde – nur dieser löst Ausschüttungen aus. */
+  paidSparks: number;
+  stakes: Record<string, Stake>;
+  /** Bereits verbuchte Einnahmen in Cent. */
+  realized: { scout: number; creator: number; circle: number };
+  joinedAt: number;
+  inviteTimes: number[];
 };
 
 const INITIAL: Persisted = {
@@ -55,6 +63,11 @@ const INITIAL: Persisted = {
   boosts: {},
   pro: false,
   dropCycle: -1,
+  paidSparks: 0,
+  stakes: {},
+  realized: { scout: 0, creator: 0, circle: 0 },
+  joinedAt: 0,
+  inviteTimes: [],
 };
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -149,6 +162,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           founderNo: 100 + (hash(handle) % 900),
           inviteCode: `ONYX-${handle.toUpperCase().slice(0, 6)}-${(hash(handle) % 9000) + 1000}`,
           sparks: invited ? 150 : 50,
+          joinedAt: Date.now(),
         })),
       hype: (id) => {
         const target = map.get(id);
@@ -156,24 +170,50 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (paid && s.sparks < HYPE_SPARK_COST) return 'empty';
         // Scout-Punkte: wer früh auf kleine Creator setzt, wird belohnt.
         const scoutGain = target && (target.league === 'Rookie' || target.league === 'Rising') && target.leagueRank > 3 ? 10 : 2;
-        update((p) => ({
-          ...p,
-          hypeDay: today(),
-          hypesUsed: paid ? used : used + 1,
-          sparks: paid ? p.sparks - HYPE_SPARK_COST : p.sparks,
-          hyped: { ...p.hyped, [id]: (p.hyped[id] ?? 0) + 1 },
-          scout: p.scout + scoutGain,
-        }));
+        update((p) => {
+          const now = Date.now();
+          const old = p.stakes[id];
+          const wallet = paid ? spend(p.sparks, p.paidSparks, HYPE_SPARK_COST) : { sparks: p.sparks, paidSparks: p.paidSparks, paidUsed: 0 };
+          let scoutCents = 0;
+          let stakes = p.stakes;
+          if (target && !target.isMe) {
+            if (paid) {
+              // Bezahlter Hype: kein neuer Anteil, aber der eigene Anteil am Scout-Topf fließt zurück.
+              scoutCents = splitCents(wallet.paidUsed).scouts * stakeShare(target, old?.w ?? 0);
+            } else {
+              // Gratis-Hype: bisher Aufgelaufenes verbuchen, dann Anteil erhöhen.
+              scoutCents = old ? scoutAccrued(target, old, now) : 0;
+              stakes = { ...p.stakes, [id]: { w: (old?.w ?? 0) + LEAGUE_WEIGHT[target.league], since: now } };
+            }
+          }
+          return {
+            ...p,
+            ...{ sparks: wallet.sparks, paidSparks: wallet.paidSparks },
+            hypeDay: today(),
+            hypesUsed: paid ? used : used + 1,
+            hyped: { ...p.hyped, [id]: (p.hyped[id] ?? 0) + 1 },
+            scout: p.scout + scoutGain,
+            stakes,
+            realized: { ...p.realized, scout: p.realized.scout + scoutCents },
+          };
+        });
         return paid ? 'paid' : 'free';
       },
-      buySparks: (amount) => update((p) => ({ ...p, sparks: p.sparks + amount })),
+      buySparks: (amount) => update((p) => ({ ...p, sparks: p.sparks + amount, paidSparks: p.paidSparks + amount })),
       boost: (id, hours, cost) => {
         if (s.sparks < cost) return false;
-        update((p) => ({
-          ...p,
-          sparks: p.sparks - cost,
-          boosts: { ...p.boosts, [id]: Math.max(p.boosts[id] ?? 0, Date.now()) + hours * 3_600_000 },
-        }));
+        const target = map.get(id);
+        update((p) => {
+          const wallet = spend(p.sparks, p.paidSparks, cost);
+          const share = target && !target.isMe ? stakeShare(target, p.stakes[id]?.w ?? 0) : 0;
+          return {
+            ...p,
+            sparks: wallet.sparks,
+            paidSparks: wallet.paidSparks,
+            realized: { ...p.realized, scout: p.realized.scout + splitCents(wallet.paidUsed).scouts * share },
+            boosts: { ...p.boosts, [id]: Math.max(p.boosts[id] ?? 0, Date.now()) + hours * 3_600_000 },
+          };
+        });
         return true;
       },
       claimDrop: (cycle, creatorId) =>
@@ -185,7 +225,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addInvite: () =>
         update((p) => {
           const n = p.invites + 1;
-          return { ...p, invites: n, sparks: p.sparks + (n === 1 ? 50 : 25), pro: p.pro || n >= 25 };
+          return { ...p, invites: n, inviteTimes: [...p.inviteTimes, Date.now()], sparks: p.sparks + (n === 1 ? 50 : 25), pro: p.pro || n >= 25 };
         }),
       setPro: (v) => update((p) => ({ ...p, pro: v })),
       reset: () => update(() => INITIAL),
@@ -208,4 +248,16 @@ export function useNow(intervalMs = 1000): number {
     return () => clearInterval(t);
   }, [intervalMs]);
   return now;
+}
+
+/** Einnahmen in Cent, aufgeteilt nach den drei Quellen. Tickt live mit `now`. */
+export function useEarnings(now: number) {
+  const s = useStore();
+  const scout = s.realized.scout + Object.entries(s.stakes).reduce((sum, [id, stake]) => {
+    const c = s.byId(id);
+    return c ? sum + scoutAccrued(c, stake, now) : sum;
+  }, 0);
+  const creator = s.realized.creator + (s.me ? creatorAccrued(s.me, s.joinedAt, now) : 0);
+  const circle = s.realized.circle + circleAccrued(s.inviteTimes, now);
+  return { scout, creator, circle, total: scout + creator + circle };
 }

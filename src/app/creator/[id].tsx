@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Delta, HypeButton } from '@/components/creator';
 import { Avatar, GhostButton, Pill, Section, st } from '@/components/ui';
+import { LEAGUE_WEIGHT, stakeShare } from '@/lib/economy';
 import { fmt } from '@/lib/ranking';
 import { BOOSTS, useStore } from '@/state/store';
 import { C, S } from '@/theme';
@@ -20,7 +21,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 export default function CreatorScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { byId, boost, isBoosted, inviteCode, hypesLeft, sparks } = useStore();
+  const { byId, boost, isBoosted, inviteCode, hypesLeft, sparks, stakes } = useStore();
   const c = byId(id);
 
   if (!c) {
@@ -71,6 +72,20 @@ export default function CreatorScreen() {
             <Text style={{ color: C.muted, fontSize: 11.5 }}>vs. gestern</Text>
           </View>
         </View>
+
+        {!c.isMe && (
+          <View style={[st.pad, { marginTop: S.lg }]}>
+            <View style={[st.card, { gap: 6, borderColor: C.violet + '66' }]}>
+              <Text style={{ color: C.violet, fontWeight: '800', fontSize: 12, letterSpacing: 1.5 }}>SCOUT-ANTEIL</Text>
+              {stakes[c.id] ? (
+                <Text style={{ color: C.text, fontSize: 15, fontWeight: '700' }}>Du hältst {(stakeShare(c, stakes[c.id].w) * 100).toFixed(2).replace('.', ',')} % vom Scout-Topf von {c.name}.</Text>
+              ) : (
+                <Text style={{ color: C.text, fontSize: 15, fontWeight: '700' }}>Noch kein Anteil. Ein Gratis-Hype sichert dir einen.</Text>
+              )}
+              <Text style={{ color: C.muted, fontSize: 12.5 }}>20 % aller bezahlten Sparks für {c.name} gehen an die Scouts. In der {c.league}-Liga zählt jeder Gratis-Hype {String(LEAGUE_WEIGHT[c.league]).replace('.', ',')}-fach.</Text>
+            </View>
+          </View>
+        )}
 
         <Section title={c.isMe ? 'Spotlight buchen' : 'Spotlight schenken'} hint={c.isMe ? 'Garantiert oben in Suche und Startseite' : `Bring ${c.name} nach vorne – als Anzeige gekennzeichnet`}>
           <View style={[st.pad, { gap: S.sm }]}>
